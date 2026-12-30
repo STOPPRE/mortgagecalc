@@ -1,0 +1,13 @@
+{
+  "startCommand": "npm run start -- -p 3128",
+  "baseUrl": "http://localhost:3128",
+  "breakpoints": [
+    { "name": "small-phone", "width": 320, "height": 640 },
+    { "name": "mobile", "width": 390, "height": 844 },
+    { "name": "tablet", "width": 768, "height": 1024 },
+    { "name": "desktop", "width": 1440, "height": 900 }
+  ],
+  "screenshotRoutes": ["/", "/#income=300000&debts=0&cash=400000&place=san-francisco-ca&price=1200000"],
+  "axeRoutes": ["/", "/#income=300000&debts=0&cash=400000&place=san-francisco-ca&price=1200000", "/#income=0&cash=0"],
+  "failOnConsoleErrors": true
+}

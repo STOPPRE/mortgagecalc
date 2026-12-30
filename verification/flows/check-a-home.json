@@ -1,0 +1,22 @@
+{
+  "name": "check-a-home",
+  "steps": [
+    {"goto": "/"},
+    {"wait": 600},
+    {"expectText": {"selector": "[data-testid=price]", "text": "$"}},
+    {"fill": {"selector": "[data-testid=place]", "value": "travis county"}},
+    {"waitFor": "[data-testid=place-option]"},
+    {"click": "[data-testid=place-option] >> text=Travis County"},
+    {"expectVisible": "[data-testid=place][value='Travis County, TX']"},
+    {"fill": {"selector": "[data-testid=home-price]", "value": "425000"}},
+    {"expectText": {"selector": "[data-testid=home-verdict]", "text": "Not yet."}},
+    {"screenshot": {"name": "not-yet", "fullPage": false}},
+    {"click": "[data-testid=way-income] button"},
+    {"expectVisible": "[data-testid=home-verdict]:has-text('Yes, it fits.')"},
+    {"screenshot": {"name": "it-fits", "fullPage": false}},
+    {"click": "[data-testid=note-action]"},
+    {"expectVisible": "[data-testid=home-verdict]:has-text('Not yet.')"},
+    {"wait": 800},
+    {"expectUrl": "price=425000"}
+  ]
+}

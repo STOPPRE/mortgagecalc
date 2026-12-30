@@ -1,0 +1,21 @@
+{
+  "name": "pay-cash-in-chicago",
+  "steps": [
+    { "goto": "/#income=20000&debts=0&cash=600000&price=400000" },
+    { "expectVisible": "[data-testid=cash][value='$600,000']" },
+    { "fill": { "selector": "[data-testid=place]", "value": "chicago" } },
+    { "waitFor": "[data-testid=place-option]" },
+    { "click": "[data-testid=place-option] >> text=Chicago, IL" },
+    { "expectVisible": "[data-testid=place][value='Chicago, IL']" },
+    { "expectText": { "selector": "[data-testid=area-notes]", "text": "transfer tax in Chicago" } },
+    { "expectText": { "selector": "[data-testid=home-verdict]", "text": "Yes, if you pay cash." } },
+    { "scroll": "[data-testid=home-check]" },
+    { "screenshot": { "name": "pay-cash", "fullPage": false } },
+    { "click": "[data-testid=way-payCash] button" },
+    { "expectVisible": "[data-testid=home-verdict]:has-text('Yes, it fits.')" },
+    { "expectText": { "selector": "[data-testid=home-verdict]", "text": "Price plus closing costs" } },
+    { "screenshot": { "name": "cash-chosen", "fullPage": false } },
+    { "click": "[data-testid=note-action]" },
+    { "expectVisible": "[data-testid=home-verdict]:has-text('Yes, if you pay cash.')" }
+  ]
+}

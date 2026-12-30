@@ -1,0 +1,9 @@
+# The server on Firebase App Hosting: https://firebase.google.com/docs/app-hosting/configure
+runConfig:
+  # Nothing runs, and nothing is billed, while nobody is there. The first visit after a pause waits for a server to start.
+  minInstances: 0
+  # Never more than two servers. That limits the bill for computing, not for outgoing traffic, which is billed separately.
+  maxInstances: 2
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512

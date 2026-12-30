@@ -1,0 +1,783 @@
+{
+ "about": "Answers from tests/reference/reference.py, a brute-force solver that shares no algebra with the engine.",
+ "cases": [
+  {
+   "spec": {
+    "monthlyIncome": 10000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "01 shipped model exactly (95% LTV fixed, no MI, no closing, 6.5%)",
+    "cash": 80000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.95,
+      "annualRate": 0.065,
+      "miRate": 0,
+      "financedFeeRate": 0
+     }
+    ],
+    "fixedLtv": 0.95
+   },
+   "expect": {
+    "price": 391349.2679,
+    "down": 19567.4634,
+    "ltv": 0.95
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 10000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "02 same buyer, down payment free",
+    "cash": 80000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.95,
+      "annualRate": 0.065,
+      "miRate": 0,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 423448.2058,
+    "down": 61400.0,
+    "ltv": 0.85499998
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 10000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "03 typical buyer today: 7.21%, stepped PMI, 3% closing",
+    "cash": 80000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0721,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0721,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0721,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0721,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 376228.1858,
+    "down": 50113.1544,
+    "ltv": 0.86680117
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 10000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "04 cash-light: LTV cap binds",
+    "cash": 30000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0721,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0721,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0721,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0721,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 223514.4306,
+    "down": 11175.7215,
+    "ltv": 0.95
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 10000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "05 pinned at the 80% PMI edge",
+    "cash": 113000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0721,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0721,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0721,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0721,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 412236.7418,
+    "down": 82447.3484,
+    "ltv": 0.8
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 4000,
+    "monthlyDebts": 0,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "06 cash-rich: all cash, income caps tax+insurance",
+    "cash": 900000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0721,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0721,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0721,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0721,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 751304.3478,
+    "down": 751304.3478,
+    "ltv": 0.0
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 30000,
+    "monthlyDebts": 1500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": 855400,
+    "id": "07 high earner: 2027 baseline loan limit binds",
+    "cash": 400000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0721,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0721,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0721,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0721,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 1171893.5412,
+    "down": 316493.5412,
+    "ltv": 0.72992978
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 7500,
+    "monthlyDebts": 400,
+    "frontEndLimit": 0.31,
+    "backEndLimit": 0.43,
+    "reserveMonths": 1,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 250,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "08 FHA-style: 1.75% financed fee, front 31 / back 43, $250 HOA",
+    "cash": 25000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.9,
+      "annualRate": 0.0675,
+      "miRate": 0.005,
+      "financedFeeRate": 0.0175
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0675,
+      "miRate": 0.005,
+      "financedFeeRate": 0.0175
+     },
+     {
+      "ltvLo": 0.95,
+      "ltvHi": 0.965,
+      "annualRate": 0.0675,
+      "miRate": 0.0055,
+      "financedFeeRate": 0.0175
+     }
+    ]
+   },
+   "expect": {
+    "price": 244341.8011,
+    "down": 15344.746,
+    "ltv": 0.93719967
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 9000,
+    "monthlyDebts": 600,
+    "frontEndLimit": null,
+    "backEndLimit": 0.41,
+    "reserveMonths": 0,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "09 VA-style: nothing down, financed fee steps by LTV",
+    "cash": 12000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.9,
+      "annualRate": 0.068,
+      "miRate": 0,
+      "financedFeeRate": 0.0125
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.068,
+      "miRate": 0,
+      "financedFeeRate": 0.015
+     },
+     {
+      "ltvLo": 0.95,
+      "ltvHi": 1.0,
+      "annualRate": 0.068,
+      "miRate": 0,
+      "financedFeeRate": 0.0215
+     }
+    ]
+   },
+   "expect": {
+    "price": 361208.0418,
+    "down": 1163.7587,
+    "ltv": 0.99677815
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 10000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "10 0% interest",
+    "cash": 80000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 602594.9201,
+    "down": 43322.1524,
+    "ltv": 0.92810734
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 4000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 1100,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "11 infeasible: HOA alone exceeds the budget",
+    "cash": 80000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0721,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0721,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0721,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0721,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 0
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 10000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 6000,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "12 infeasible: fixed closing costs exceed the cash",
+    "cash": 4000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0721,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0721,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0721,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0721,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 0
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 600000,
+    "monthlyDebts": 0,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "13 far above the shipped $10M search cap",
+    "cash": 12000000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0721,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0721,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0721,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0721,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 32386405.9436,
+    "down": 9732407.8217,
+    "ltv": 0.69949096
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 10000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "14 note rate itself changes with LTV, not monotone",
+    "cash": 80000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.75,
+      "annualRate": 0.07,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.75,
+      "ltvHi": 0.8,
+      "annualRate": 0.0735,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.95,
+      "annualRate": 0.0715,
+      "miRate": 0.0065,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 376190.7975,
+    "down": 50114.2761,
+    "ltv": 0.86678495
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 19000,
+    "monthlyDebts": 0,
+    "frontEndLimit": null,
+    "backEndLimit": 0.43,
+    "reserveMonths": 12,
+    "taxRate": 0.018,
+    "insuranceBase": 0,
+    "insuranceRate": 0.005,
+    "hoaMonthly": 0,
+    "closingFixed": 0,
+    "closingRate": 0.03,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "15 jumbo with a minimum loan",
+    "cash": 600000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.07,
+      "miRate": 0,
+      "financedFeeRate": 0
+     }
+    ],
+    "loanFloor": 855400
+   },
+   "expect": {
+    "price": 1293392.5859,
+    "down": 437992.5859,
+    "ltv": 0.66136145
+   }
+  },
+  {
+   "spec": {
+    "monthlyIncome": 10000,
+    "monthlyDebts": 500,
+    "frontEndLimit": null,
+    "backEndLimit": 0.36,
+    "reserveMonths": 6,
+    "taxRate": 0.018,
+    "insuranceBase": 900,
+    "insuranceRate": 0.0035,
+    "hoaMonthly": 120,
+    "closingFixed": 2500,
+    "closingRate": 0.015,
+    "termMonths": 360,
+    "loanLimit": null,
+    "id": "16 flat insurance base + HOA + cash kept back",
+    "cash": 80000,
+    "tiers": [
+     {
+      "ltvLo": 0,
+      "ltvHi": 0.8,
+      "annualRate": 0.0721,
+      "miRate": 0,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.8,
+      "ltvHi": 0.85,
+      "annualRate": 0.0721,
+      "miRate": 0.004,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.85,
+      "ltvHi": 0.9,
+      "annualRate": 0.0721,
+      "miRate": 0.006,
+      "financedFeeRate": 0
+     },
+     {
+      "ltvLo": 0.9,
+      "ltvHi": 0.95,
+      "annualRate": 0.0721,
+      "miRate": 0.0084,
+      "financedFeeRate": 0
+     }
+    ]
+   },
+   "expect": {
+    "price": 362630.4431,
+    "down": 53460.5434,
+    "ltv": 0.85257569
+   }
+  }
+ ]
+}

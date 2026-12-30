@@ -1,0 +1,22 @@
+{
+  "name": "on-a-phone",
+  "viewport": {"width": 390, "height": 844},
+  "steps": [
+    {"goto": "/#place=fips-48453"},
+    {"wait": 600},
+    {"click": "[data-testid=details-toggle]"},
+    {"expectVisible": "[data-testid=score]"},
+    {"fill": {"selector": "[data-testid=score]", "value": "690"}},
+    {"press": "Tab"},
+    {"screenshot": {"name": "details-open", "fullPage": false}},
+    {"click": "[data-testid=loan-conventional] button"},
+    {"expectText": {"selector": "[data-testid=terms]", "text": "conventional"}},
+    {"scroll": "[data-testid=bill]"},
+    {"fill": {"selector": "[data-testid=extra]", "value": "300"}},
+    {"press": "Tab"},
+    {"expectText": {"selector": "[data-testid=bill-saved]", "text": "sooner"}},
+    {"screenshot": {"name": "paying-extra", "fullPage": false}},
+    {"wait": 800},
+    {"expectUrl": "extra=300"}
+  ]
+}

@@ -3,84 +3,99 @@
 @tailwind utilities;
 
 @layer base {
-  /* Paper roof: daylight. Paper gets it too, whatever the screen shows. */
+  /*
+   * Daylight. Paper gets it too, whatever the screen shows. The neutral colors, gold, brick and blue are those of
+   * app/styles/atelier-tokens.css, written out because the chat view has only this file.
+   */
   :root {
     color-scheme: light;
-    --board: #edf1f2;
-    --sheet: #ffffff;
-    --ink: #14262c;
-    --soft: #4a5f67;
-    --line: #72878f;
-    --rule: #cbd5d8;
+    --board: #ece8df;
+    --sheet: #f6f2e9;
+    --ink: #162e3d;
+    --soft: #576260;
+    --line: #827b6f;
+    --rule: #cfc9bc;
+
+    /* The calculator's own color. On the page, data-accent sets it: see components/suite/calculators.ts. */
+    --accent: #305d78;
 
     /* One colour per deciding rule, everywhere on the page. */
-    --cash: #4c93d3;
-    --income: #e3a008;
-    --limit: #a63d2f;
-    --plain: #a9b6bb;
-    --cash-ink: #1e5f9a;
-    --income-ink: #8a5a00;
-    --limit-ink: #8f3023;
+    --cash: #7ba6c0;
+    --income: #c9a957;
+    --limit: #9c3429;
+    --plain: #b4b9b4;
+    --cash-ink: #305d78;
+    --income-ink: #80602a;
+    --limit-ink: #9c3429;
 
     /* Drawn on top of those colours, so the same in both themes. */
-    --fold: #14262c;
+    --fold: #162e3d;
     --crease: #ffffff;
     --pin: #ffffff;
     --on-limit: #ffffff;
     --tint: #ffffff;
-    --focus: #1e5f9a;
-    --bad: #8f3023;
+    --focus: #305d78;
+    --bad: #9c3429;
 
     /* Homes with their lights on and off, and a wall with a light behind it. */
-    --lit: #ffd78a;
-    --unlit: #5b7e87;
-    --lamp: #4a4a3a;
+    --lit: #ead7a4;
+    --unlit: #567386;
+    --lamp: #4b4a3f;
+
+    --font-text: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --font-title: var(--font-cormorant), Georgia, serif;
+    --font-price: var(--font-title);
+    --price-most: 6.5rem;
+    --price-slim: 1.55;
   }
 
   @media screen {
-    /* Porch lights: dusk. */
+    /* Dusk. */
     :root[data-theme='dark'] {
       color-scheme: dark;
-      --board: #132a31;
-      --sheet: #1b3841;
-      --ink: #eaf1f0;
-      --soft: #a9c0c4;
-      --line: #6f929b;
-      --rule: #34535d;
+      --board: #132834;
+      --sheet: #0d1c27;
+      --ink: #f2ebde;
+      --soft: #a9b7bd;
+      --line: #72828c;
+      --rule: #2f4451;
 
-      --cash: #4a9ad4;
-      --income: #c98a12;
-      --limit: #d0607a;
-      --plain: #3e5e67;
-      --cash-ink: #8cc3ee;
-      --income-ink: #f0be5a;
-      --limit-ink: #f2a0b2;
+      --accent: #a4c9e1;
 
-      --fold: #07161b;
+      --cash: #6f9fbd;
+      --income: #c4a456;
+      --limit: #c96a5c;
+      --plain: #465b67;
+      --cash-ink: #a4c9e1;
+      --income-ink: #d8bc80;
+      --limit-ink: #f3afa2;
+
+      --fold: #0a161f;
       --crease: #ffffff;
       --pin: #ffffff;
-      --on-limit: #07161b;
-      --tint: #f3dcae;
-      --focus: #ffd78a;
-      --bad: #f2a0b2;
+      --on-limit: #0a161f;
+      --tint: #f1dfb6;
+      --focus: #a4c9e1;
+      --bad: #f3afa2;
     }
 
     /* The night section is always dusk. On paper only its map is. */
     .night { @apply dusk; }
   }
 
-  /* One step darker than the page. */
+  /* One step away from the page. */
   .dusk {
     color-scheme: dark;
-    color: #eaf1f0;
-    --board: #102228;
-    --sheet: #173038;
-    --ink: #eaf1f0;
-    --soft: #a9c0c4;
-    --line: #5b7e87;
-    --rule: #2b4750;
-    --focus: #ffd78a;
-    --bad: #f2a0b2;
+    color: #f2ebde;
+    --board: #1b3443;
+    --sheet: #132834;
+    --ink: #f2ebde;
+    --soft: #a9b7bd;
+    --line: #72828c;
+    --rule: #33495a;
+    --accent: #a4c9e1;
+    --focus: #ead7a4;
+    --bad: #f3afa2;
   }
 
   html {
@@ -88,10 +103,15 @@
     scroll-padding-top: 1rem;
   }
   body {
-    @apply bg-board font-sans text-base text-ink antialiased;
+    @apply bg-sheet font-sans text-base text-ink antialiased;
   }
   /* A saved link is being read back: don't flash someone else's numbers first. The script in app/(mortgage)/layout.tsx ends this if it takes too long. */
   html[data-restoring] main { visibility: hidden; }
+  /* The parts someone left open, before the page's own script is here. See components/calculator/Fold.tsx. */
+  html[data-open~='details'] [data-fold='details'],
+  html[data-open~='loans'] [data-fold='loans'],
+  html[data-open~='map'] [data-fold='map'],
+  html[data-open~='history'] [data-fold='history'] { display: block; }
   :focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
@@ -103,19 +123,26 @@
 }
 
 @layer components {
-  /* A white sheet on the board. */
-  /* On the smallest phones these margins don't grow with the text, or a long price at twice the size runs off the screen. */
-  .sheet { width: min(100% - min(2rem, 10vw), 80rem); margin-inline: auto; padding: min(1.25rem, 6.25vw); }
-  @media (min-width: 640px) { .sheet { width: min(100% - 4rem, 80rem); } }
+  .headline, .title, .subtitle, .opener-name { font-family: var(--font-title); font-weight: 400; letter-spacing: -0.015em; font-variant-numeric: lining-nums; }
+  .font-price { font-variant-numeric: lining-nums tabular-nums; }
+  .headline { font-size: clamp(2.25rem, 4.6vw, 4.25rem); line-height: 1; letter-spacing: -0.035em; }
+  .headline em { display: inline-block; color: var(--accent); }
+  .title { font-size: clamp(1.75rem, 2.7vw, 2.375rem); line-height: 1.12; text-wrap: balance; }
+  .subtitle { font-size: 1.5rem; line-height: 1.2; }
+  .opener-name { font-size: 1.625rem; line-height: 1.2; }
+
+  /* From one edge of the screen to the other, out of a centered page. */
+  .full { border-image: linear-gradient(var(--sheet), var(--sheet)) fill 0 / 0 / 0 100vw; }
+  .full > .page { padding: 0; }
 
   /* Something in a sentence that can be changed. */
   .editable {
-    @apply rounded-none border-b-2 border-cash-ink bg-transparent text-cash-ink;
+    @apply rounded-none border-b border-accent bg-transparent text-accent;
   }
   .editable:focus { outline: none; background: color-mix(in srgb, var(--cash) 22%, transparent); box-shadow: 0 0 0 3px var(--focus); }
 
-  .button {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 border border-ink px-4 font-medium text-ink;
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[5px] border border-line px-4 font-medium text-ink;
   }
 
   /* One box in the title block. The whole box lights up, not just the text in it. */
@@ -128,7 +155,8 @@
   /* A finger leaves whatever it tapped looking hovered over, so these are for a mouse only. */
   @media (hover: hover) and (pointer: fine) {
     .editable:not(:focus):hover { background: color-mix(in srgb, var(--cash) 16%, transparent); }
-    .button:hover { background: var(--ink); color: var(--sheet); }
+    .btn:hover { background: var(--board); }
+    .opener:hover .opener-name { color: var(--accent); }
     .cell:hover { background: color-mix(in srgb, var(--cash) 8%, transparent); }
     .link:hover { text-decoration-thickness: 2px; }
   }
@@ -156,6 +184,7 @@
 
 /* Words printed on a plane: a halo in the plane's own colour lifts them off the lines underneath. */
 [class*='label-on-'] { fill: var(--fold); paint-order: stroke; stroke-linejoin: round; }
+.region-name { font-family: var(--font-title); font-weight: 600; letter-spacing: -0.01em; }
 .label-on-nothing { fill: var(--ink); stroke: var(--board); }
 .label-on-down { fill: var(--ink); stroke: var(--plain); }
 .label-on-cash { stroke: var(--cash); }
@@ -171,6 +200,9 @@
  * useWidth draws the charts for it.
  */
 @media print {
+  :root { --sheet: #ffffff; --board: #f3f1ec; }
+  /* The accent of a dark screen would be too pale. */
+  [data-accent] { --accent: var(--cash-ink) !important; }
   html {
     font-size: 81.25%;
     /* Browsers leave backgrounds out to save ink, but here they are the bars and the color keys. */
@@ -178,8 +210,17 @@
     print-color-adjust: exact;
   }
   body { background: none; }
-  :root :is(header, main, main > *, .night > *) { width: auto; max-width: none; padding: 0; border: 0; }
-  main > * + * { margin-top: 2.5rem; }
+  :root :is(header, main, main > *, .night > *, .page) { width: auto; max-width: none; padding: 0; border: 0; }
+  .suite-nav, .masthead-tools { display: none; }
+  .full { border-image: none; }
+  main > * + *, main section > * + * { margin-top: 1.5rem; }
+  .wordmark { min-height: 0; padding: 0; color: var(--ink); }
+  .headline { font-size: 2rem; }
+  .masthead { min-height: 2rem; }
+  section > .grid { row-gap: 1rem; margin-top: 1rem; }
+  .title { font-size: 1.625rem; }
+  .subtitle { font-size: 1.25rem; }
+  [data-fold] { padding-block: 0; }
   .editable { border: 0; color: inherit; }
 
   /* Nothing here works on paper. What a button would open is open already. */

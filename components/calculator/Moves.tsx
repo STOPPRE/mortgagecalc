@@ -34,7 +34,7 @@ export function Moves({ levers, scenario, said, onApply }: Props) {
           <span className="ml-auto shrink-0 tabular-nums">{l.gain > 0 ? `+${usd(l.gain)}` : l.gain < 0 ? `−${usd(-l.gain)}` : 'adds $0'}</span>
         </span>
         {l.because ? <span className="mt-0.5 block text-sm leading-snug text-soft">{l.because}</span>
-          : <span className="mt-1.5 block h-1.5 bg-ink forced-colors:bg-[CanvasText]" style={{ width: `${Math.max(0, l.gain / most) * 100}%` }} />}
+          : <span className="mt-1.5 block h-1 bg-accent forced-colors:bg-[CanvasText]" style={{ width: `${Math.max(0, l.gain / most) * 100}%` }} />}
       </>
     )
     return (
@@ -49,7 +49,7 @@ export function Moves({ levers, scenario, said, onApply }: Props) {
 
   return (
     <div>
-      <h2 className="text-lg font-medium">{levers.some((l) => l.gain > 0) ? 'What would raise it' : 'None of these would raise it'}</h2>
+      <h2 className="subtitle">{levers.some((l) => l.gain > 0) ? 'What would raise it' : 'None of these would raise it'}</h2>
       <ul className="mt-2 space-y-1">{(all ? better : top).map(row)}</ul>
       {all && riskier.length > 0 && (
         <>
@@ -62,7 +62,7 @@ export function Moves({ levers, scenario, said, onApply }: Props) {
           {all ? 'Show fewer' : `Show all ${levers.length}`}
         </button>
       )}
-      {leverAsides(scenario, all ? levers : top, said).map((note) => <p key={note} className="mt-2 border-l-2 border-ink pl-3 leading-relaxed" data-testid="moves-note">{note}</p>)}
+      {leverAsides(scenario, all ? levers : top, said).map((note) => <p key={note} className="mt-2 border-l-2 border-accent pl-3 leading-relaxed" data-testid="moves-note">{note}</p>)}
     </div>
   )
 }

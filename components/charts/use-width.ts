@@ -12,7 +12,8 @@ export function useWidth(ref: RefObject<HTMLElement | null>, guess: number, pape
     const el = ref.current
     if (!el) return
     let printing = false
-    const read = () => { if (!printing) setWidth(Math.max(200, Math.round(el.getBoundingClientRect().width))) }
+    // A part that is closed has no width. It keeps the last one until it opens.
+    const read = () => { const { width } = el.getBoundingClientRect(); if (!printing && width) setWidth(Math.max(200, Math.round(width))) }
     // The browser lays the page out for paper as soon as this returns.
     const print = () => { printing = true; flushSync(() => setWidth(paper)) }
     const done = () => { printing = false; read() }

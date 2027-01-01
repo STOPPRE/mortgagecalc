@@ -34,7 +34,7 @@ export const Street = memo(function Street({ area, price }: { area: Area; price:
 
   // The name of the line stands on it. Where homes just past the limit would be behind the name, it goes up a pole, over their roofs.
   const name = `Your limit ${usd(price)}${price > top ? ', above them all' : ''}`
-  const behind = houses.slice(0, Math.ceil((name.length * 7.4 + 12) / slot))
+  const behind = houses.slice(0, Math.ceil((name.length * 8.4 + 12) / slot))
   const nameAt = Math.min(y(limit) - 8, base - Math.max(...behind.map((h) => h.tall)) * plot - 7)
   const raised = nameAt < y(limit) - 10
 
@@ -83,7 +83,7 @@ export const Street = memo(function Street({ area, price }: { area: Area; price:
   return (
     <figure data-testid="street">
       <figcaption>
-        <h2 className="text-2xl font-medium" data-testid="street-title">
+        <h2 className="title" data-testid="street-title">
           {reach === 0 ? 'None' : reach === 100 ? 'All' : reach} of every 100 homes in {where} {reach === 1 ? 'is' : 'are'} within reach
         </h2>
         <p className="mt-1.5 max-w-[70ch] leading-relaxed text-soft">
@@ -124,7 +124,7 @@ export const Street = memo(function Street({ area, price }: { area: Area; price:
             return (
               <text key={share} x={at} y={base + 19} textAnchor={anchor} className="fill-soft tabular-nums">
                 {usdShort(valueAtShare(area.values, share, area.valueIndex))}
-                <tspan x={at} dy={16}>{share === 0.5 ? 'half cost less' : share < 0.5 ? '1 in 10 costs less' : '1 in 10 costs more'}</tspan>
+                <tspan x={at} dy={16}>{share === 0.5 ? 'half cost less' : `1 in 10 ${share < 0.5 ? 'less' : 'more'}`}</tspan>
               </text>
             )
           })}

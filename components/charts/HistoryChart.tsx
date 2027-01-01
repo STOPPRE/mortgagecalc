@@ -78,7 +78,7 @@ export const HistoryChart = memo(function HistoryChart({ points, best, worst }: 
     { x0: highAt - 62, x1: highAt + 62, y0: y(high) - 44, y1: y(high) - 8 },
   ]
   const fit = (label: string, curve = drawn) => {
-    const spot = besideLine(curve, y(today), { width: label.length * 7.7, height: 14 }, labels)
+    const spot = besideLine(curve, y(today), { width: label.length * 8.6, height: 14 }, labels)
     return spot && { ...spot, label }
   }
   // Clear of the curve, with the price if there is room for it. Over the curve only as a last resort, and never over another label.

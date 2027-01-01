@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Special_Gothic, Special_Gothic_Expanded_One } from 'next/font/google'
+import { Cormorant_Garamond, Inter } from 'next/font/google'
 import { SITE } from '@/mcp/view/contract'
 import '../globals.css'
+import '../styles/atelier-tokens.css'
+import '../styles/frame.css'
 
-const text = Special_Gothic({ subsets: ['latin'], variable: '--font-text', display: 'swap' })
-const price = Special_Gothic_Expanded_One({ subsets: ['latin'], weight: '400', variable: '--font-price', display: 'swap' })
+const body = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+const editorial = Cormorant_Garamond({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-cormorant', display: 'swap' })
 
 export const metadata: Metadata = {
   // Chat apps need the full address of the preview picture.
@@ -18,13 +20,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#edf1f2' },
-    { media: '(prefers-color-scheme: dark)', color: '#132a31' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f2e9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d1c27' },
   ],
 }
 
 /**
- * Runs before the first paint: picks the theme, and hides the example numbers while a saved link loads. The theme is
+ * Runs before the first paint: picks the theme, opens the parts someone left open (`useOpen`), and hides the example numbers while a saved link loads. The theme is
  * the one chosen here once, or else the device's, also when that changes later. After four seconds without the page's
  * own script an example beats a blank page. Safari paints nothing until enough text is in place, though, and text that was
  * hidden when it came never counts, so the page is taken out and put back in. Only after that, and not while it is still
@@ -38,6 +40,7 @@ const beforePaint = `(function(d){
 var m=matchMedia('(prefers-color-scheme: dark)');
 function pick(){var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t||(m.matches?'dark':'light')}
 pick();m.addEventListener('change',pick);
+try{d.dataset.open=JSON.parse(sessionStorage.getItem('fincast.mortgage.open')||'[]').join(' ')}catch(e){}
 if(location.hash.indexOf('=')>0){d.dataset.restoring='';setTimeout(function(){if('awake' in d.dataset)return;var p=document.querySelector('main'),y=scrollY;
 if(p){p.setAttribute('style','display:none');p.offsetHeight;p.removeAttribute('style')}delete d.dataset.restoring;scrollY===y||scrollTo(0,y)},4000)}
 function on(what,run){addEventListener(what,function(e){'awake' in d.dataset||run(e.target,e.key)},true)}
@@ -57,7 +60,7 @@ on('change',function(b){var s=b.dataset;'early' in s&&(s.early+='\\r')});
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${text.variable} ${price.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${body.variable} ${editorial.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
       </head>

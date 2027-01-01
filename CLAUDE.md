@@ -28,7 +28,7 @@ Never call something done without a real check that passed. Never loosen a test 
 - `server/`: places (from files) and market data. `createMarket({ now, fetch })` is the seam: tests pass their own clock and fetch.
 - `app/(suite)/`: the home page and every calculator in the shared design. `components/suite/` has the shared parts, `components/growth/` and
   `components/home/` the pages. `DESIGN_SYSTEM.md` says how it looks and how to add a calculator. No Tailwind here.
-- `app/(mortgage)/`: the mortgage page at `/mortgage`, with its own layout and styles until its redesign. Links from when it lived at `/` are
+- `app/(mortgage)/`: the mortgage page at `/mortgage`, in the same design but with its own layout and Tailwind. `app/styles/frame.css` is what it shares with the rest. Links from when it lived at `/` are
   sent on by the script in `app/(suite)/layout.tsx`.
 - `app/(mortgage)/mortgage/page.tsx`: made once, when the site is built. A server that was asleep took 6 to 8 seconds to make it for a visitor. The rates in
   it are from that day, so nothing but `useMarket` may use them: it brings this week's from `/api/rates`.

@@ -29,7 +29,7 @@ export const Loans = memo(function Loans({ answer, scenario, onChoose }: Props) 
   const shown = new Set(offers.filter((o) => o.price > 0).map((o) => decider(o.solution)))
   return (
     <section aria-labelledby="loans" data-testid="loans">
-      <h2 id="loans" className="text-2xl font-medium">How far each loan goes</h2>
+      <h2 id="loans" className="title">How far each loan goes</h2>
       <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-soft">
         {(['income', 'cash', 'loanLimit', 'down'] as const).filter((d) => shown.has(d)).map((d) => (
           <span key={d} className="flex items-center gap-1.5"><Swatch decidedBy={d} size="h-3 w-3" />{DECIDER_WORDS[d]}</span>
@@ -49,7 +49,7 @@ export const Loans = memo(function Loans({ answer, scenario, onChoose }: Props) 
                 </span>
                 {p ? (
                   <>
-                    <span aria-hidden className={`mt-1.5 block h-3 border border-fold forced-color-adjust-none ${DECIDER_FILL[decider(o.solution)]}`} style={{ width: `${Math.max(1, (o.price / top) * 100)}%` }} />
+                    <span aria-hidden className={`mt-1.5 block h-2 forced-color-adjust-none ${DECIDER_FILL[decider(o.solution)]}`} style={{ width: `${Math.max(1, (o.price / top) * 100)}%` }} />
                     <span className="mt-1.5 block text-sm leading-snug text-soft tabular-nums">
                       {p.loan > 0
                         ? `${usd(p.monthly.total)} a month, ${percent(p.down / p.price, 1)} down, ${percent(p.annualRate)}, ${insurance(o, termYears)}`

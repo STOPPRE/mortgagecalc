@@ -12,7 +12,7 @@ export function Readout({ left, top, flip, below, children }: { left: number; to
       style={{ top: `${top}%`, transform: `translateY(${below ? '14px' : 'calc(-100% - 14px)'})` }}
     >
       <span aria-hidden style={{ flex: `0 1 calc(${flip ? 100 - left : left}% + 14px)` }} />
-      <div className="w-max max-w-[min(15rem,100%)] shrink-0 border border-ink bg-sheet px-3 py-2 text-sm leading-snug text-ink" data-testid="readout">
+      <div className="w-max max-w-[min(15rem,100%)] shrink-0 rounded-[5px] border border-line bg-sheet shadow-[0_10px_30px_rgba(0,0,0,.14)] px-3 py-2 text-sm leading-snug text-ink" data-testid="readout">
         {children}
       </div>
     </div>

@@ -95,7 +95,7 @@ export function edgeLabels(roof: Roof, { left, top, width, height }: Frame, { le
   const prices = levels.flatMap((level) => {
     const at = edgeCrossings(roof, level, level * 0.02)
     const text = usdShort(level)
-    const reach = text.length * (narrow ? 3.6 : 3.9)
+    const reach = text.length * (narrow ? 3.9 : 4.2)
     const above = at.top === null ? null : put(x(at.top), row, reach, text)
     // A line that only cuts the corner needs its price once.
     const corner = above !== null && at.right !== null && Math.hypot(right - above.x, y(at.right) - above.y) < 140

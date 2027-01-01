@@ -187,7 +187,7 @@ export const RoofChart = memo(function RoofChart({ scenario, place, rates, price
 
   const label = narrow ? 12.5 : 13.5
   /** Steps aside for the dotted line that drops from the house, and stays inside the drawing on the smallest phone. */
-  const frontTitle = pin.x < m.left + Math.min(label * 11, planW / 2) ? Math.min(pin.x + 10, m.left + planW - label * 9.5) : m.left
+  const frontTitle = pin.x < m.left + Math.min(label * 11, planW / 2) ? Math.min(pin.x + 10, m.left + planW - label * 10.9) : m.left
   const prices = topPrice > 1 ? ticks(topPrice, 3) : []
   /** The side view is slim: where its prices would touch, every second one is enough. */
   const apart = prices.length > 1 && run(prices[1]) - run(prices[0]) < 48 ? 2 : 1
@@ -202,10 +202,10 @@ export const RoofChart = memo(function RoofChart({ scenario, place, rates, price
   const notes = insights(front, side, cash, incomeCeilings(scenario, place))
   const key = [...(edges.unnamedHome ? ['home' as const] : []), ...DECIDERS.filter((by) => (drawn.cover.get(by) ?? 0) > 60 && !names.some((n) => n.decidedBy === by))]
   // It shares a line with "Cash saved" where there is room for that.
-  const keyBelow = narrow || key.reduce((sum, k) => sum + 36 + keyText(k, says).length * 6.6, -16) > planW - 90
+  const keyBelow = narrow || key.reduce((sum, k) => sum + 36 + keyText(k, says).length * 7, -16) > planW - 90
   return (
     <>
-      <div ref={box} className="relative select-none print:max-w-[37rem] print:break-inside-avoid" data-testid="roof">
+      <div ref={box} className="relative select-none print:max-w-[34rem] print:break-inside-avoid" data-testid="roof">
         <Title price={price} topPrice={topPrice} compact={compact} nothing={unable(scenario.program, freeTop > 0)} />
         {slider('income')}
         {slider('cash')}
@@ -301,7 +301,7 @@ export const RoofChart = memo(function RoofChart({ scenario, place, rates, price
 /** What the drawing shows and how to read it. Its last words keep their room, so the drawing holds still during a drag. */
 const Title = ({ price, topPrice, compact, nothing }: { price: number; topPrice: number; compact: boolean; nothing: string }) => (
   <div className={`select-text ${compact ? 'mb-1 text-sm leading-tight' : 'mb-4'}`}>
-    <h2 className={compact ? 'font-medium' : 'text-2xl font-medium'}>What each mix of income and savings buys</h2>
+    <h2 className={compact ? 'font-medium' : 'title'}>What each mix of income and savings buys</h2>
     <p className={compact ? 'text-soft' : 'mt-1.5 max-w-[70ch] leading-relaxed text-soft'} data-testid="roof-how">
       {topPrice > 1 ? 'The small numbers are home prices.' : `None of these mixes buys a home ${nothing}.`}{' '}
       <span className={price > 0 ? undefined : 'invisible'}>
@@ -387,7 +387,7 @@ function useNames(
     // The longest one is the one in the far corner.
     const longest = (by: Decider) => lineAt(by, { income: maxIncome, cash: maxCash }).length
     const place = (lines: boolean) => regionLabels(roof, size, (by) => ({
-      width: Math.max(says[by][0].length * type.title * 0.48, lines ? longest(by) * type.line * 0.46 : 0),
+      width: Math.max(says[by][0].length * type.title * 0.48, lines ? longest(by) * type.line * 0.52 : 0),
       height: type.title + (lines ? type.line * 1.4 : 0),
     }), pin, around, marginOf, drop)
     // Where the name and its line don't both fit, try the name alone. A map with nothing on it has the reason at the top of the page.
@@ -450,8 +450,8 @@ function RegionName({ spot, title, left, top, type }: { spot: Name; title: strin
     <g transform={`translate(${left + spot.x},${top + spot.y})`} textAnchor="middle" strokeWidth={6}>
       {rows.map(({ text, size, y }) => (
         <Fragment key={text}>
-          <Backing tone={spot.tone} x={0} y={y - size * 0.75} width={text.length * size * 0.46} height={size} />
-          <text y={y} fontSize={size} className={`label-on-${spot.tone}`}>{text}</text>
+          <Backing tone={spot.tone} x={0} y={y - size * 0.75} width={text.length * size * 0.5} height={size} />
+          <text y={y} fontSize={size} className={`${text === title ? 'region-name ' : ''}label-on-${spot.tone}`}>{text}</text>
         </Fragment>
       ))}
     </g>

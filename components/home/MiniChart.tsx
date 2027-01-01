@@ -28,9 +28,9 @@ export function MiniChart({ lines, max, mark }: { lines: Line[]; max: number; ma
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
         <defs>
           <linearGradient id={`${id}-wash`} x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stopColor="var(--vg-chart-1-shadow)" />
-            <stop offset="0.55" stopColor="var(--vg-chart-1-light)" />
-            <stop offset="1" stopColor="var(--vg-chart-1-body)" />
+            <stop offset="0" stopColor="var(--accent-shadow)" />
+            <stop offset="0.55" stopColor="var(--accent-light)" />
+            <stop offset="1" stopColor="var(--accent-body)" />
           </linearGradient>
         </defs>
         {lines.map(({ values, tone }) => tone === 'gold' && <path key="wash" className="chart-area" d={`${path(values)}L${RIGHT},${BOTTOM}L${LEFT},${BOTTOM}Z`} fill={`url(#${id}-wash)`} />)}

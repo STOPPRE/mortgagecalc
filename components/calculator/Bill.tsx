@@ -27,7 +27,7 @@ export const Bill = memo(function Bill({ position: p, loanName, termYears, extra
 
   return (
     <section aria-labelledby="bill" data-testid="bill">
-      <h2 id="bill" className="max-w-[48ch] text-2xl font-medium" data-testid="bill-title">{words.title}</h2>
+      <h2 id="bill" className="max-w-[48ch] title" data-testid="bill-title">{words.title}</h2>
       <div className="mt-2 max-w-[70ch] space-y-1 leading-relaxed text-soft">
         <p>For a {usd(p.price)} home{p.loan > 0 ? ` with ${aLoan(loanName)} at ${percent(p.annualRate)}` : ', paid in cash'}. {words.lines.join(' ')}</p>
       </div>

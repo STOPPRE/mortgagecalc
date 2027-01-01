@@ -139,9 +139,9 @@ export function GrowthChart({ model }: { model: GrowthModel }) {
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id={`${uid}-gold`} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor="var(--vg-chart-1-shadow)" />
-              <stop offset="0.55" stopColor="var(--vg-chart-1-light)" />
-              <stop offset="1" stopColor="var(--vg-chart-1-body)" />
+              <stop offset="0" stopColor="var(--accent-shadow)" />
+              <stop offset="0.55" stopColor="var(--accent-light)" />
+              <stop offset="1" stopColor="var(--accent-body)" />
             </linearGradient>
             <clipPath id={`${uid}-reveal`}>
               <rect x={MARGIN.left - 8} y="0" width={(plotWidth + 16) * reveal} height={height} />

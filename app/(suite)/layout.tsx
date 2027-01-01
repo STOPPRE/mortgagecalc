@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Inter } from 'next/font/google'
 import { SITE } from '@/mcp/view/contract'
 import '../styles/atelier-tokens.css'
+import '../styles/frame.css'
 import '../styles/suite.css'
 
 const body = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })

@@ -478,10 +478,10 @@ test('is light or dark like the device, also when that changes, until someone ch
   // A phone that turns dark in the evening left the page light until it was opened again.
   await page.emulateMedia({ colorScheme: 'dark' })
   await shows('dark')
-  await expect(button).toHaveAccessibleName('Use light colors')
+  await expect(button).toHaveAccessibleName('Switch to the light theme')
   await button.click()
   await shows('light')
-  await expect(button).toHaveAccessibleName('Use dark colors')
+  await expect(button).toHaveAccessibleName('Switch to the dark theme')
   await page.emulateMedia({ colorScheme: 'light' })
   await button.click()
   await shows('dark')
@@ -490,4 +490,40 @@ test('is light or dark like the device, also when that changes, until someone ch
   await shows('dark')
   await page.reload()
   await shows('dark')
+})
+
+test.describe('the parts that open on request', () => {
+  test.use({ unfolded: false })
+  const PARTS = [['details', 'score'], ['loans', 'loan-fha'], ['map', 'night-map'], ['history', 'history-title']] as const
+
+  for (const width of [390, 1280]) {
+    test(`leave the answer, its reason and the chart in front, ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await open(page)
+      for (const id of ['price', 'reason']) await expect(page.getByTestId(id)).toBeInViewport()
+      for (const [, inside] of PARTS) await expect(page.getByTestId(inside)).toBeHidden()
+      for (const [part, inside] of PARTS) {
+        const toggle = page.getByTestId(`${part}-toggle`)
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+        await toggle.click()
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+        await expect(page.getByTestId(inside)).toBeVisible()
+      }
+      // A chart that had no width while it was closed is drawn to fit.
+      const drawn = await page.getByTestId('history').locator('svg').first().evaluate((e: SVGSVGElement) => [e.viewBox.baseVal.width, Math.round(e.getBoundingClientRect().width)])
+      expect(Math.abs(drawn[0] - drawn[1])).toBeLessThan(2)
+      // They stay open in this tab, and close again.
+      await page.getByTestId('loans-toggle').click()
+      await expect(page.getByTestId('loan-fha')).toBeHidden()
+      await page.reload()
+      await expect(page.getByTestId('score')).toBeVisible()
+      await expect(page.getByTestId('loan-fha')).toBeHidden()
+    })
+  }
+
+  test('are all on paper', async ({ page }) => {
+    await open(page)
+    await page.emulateMedia({ media: 'print' })
+    for (const id of ['score', 'loan-fha', 'history-title']) await expect(page.getByTestId(id)).toBeVisible()
+  })
 })

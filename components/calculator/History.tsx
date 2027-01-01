@@ -21,7 +21,7 @@ export const History = memo(function History({ scenario, place, rates, answer }:
 
   return (
     <section aria-labelledby="history" data-testid="history">
-      <h2 id="history" className="max-w-[62ch] text-2xl font-medium" data-testid="history-title">
+      <h2 id="history" className="max-w-[62ch] title" data-testid="history-title">
         {historyTitle(answer, low.price, high.price)}
       </h2>
       <p className="mt-2 max-w-[70ch] leading-relaxed text-soft">

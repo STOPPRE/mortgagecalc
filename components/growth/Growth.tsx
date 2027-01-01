@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { compareGrowth, describeOutcome } from '@/engine/growth'
+import { accentOf } from '@/components/suite/calculators'
 import { Colophon } from '@/components/suite/Colophon'
 import { CopyLink } from '@/components/suite/CopyLink'
 import { moneyWhole } from '@/components/suite/format'
@@ -112,7 +113,7 @@ export function Growth() {
         <CopyLink getUrl={getUrl} />
       </Masthead>
 
-      <main>
+      <main data-accent={accentOf('growth')}>
         <Hero />
 
         <div className="workspace restorable">

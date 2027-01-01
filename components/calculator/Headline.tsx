@@ -24,7 +24,7 @@ export const Buyer = ({ scenario: s, unknown, onChange }: BuyerProps) => (
   </>
 )
 
-/** How wide a price runs, in units of its type size. Wide digits are assumed, so the size holds still while they change. */
+/** How wide a price runs, in units of its type size. Wide digits are assumed, so the size holds still while they change. The page's own type is slimmer: `--price-slim`. */
 const ems = (price: string) => price.length * 0.87 - (price.split(',').length - 1) * 0.6 - 0.1
 
 interface Props extends BuyerProps {
@@ -47,7 +47,7 @@ export function Headline({ scenario, unknown, answer, words, where, quiet, onCha
       </p>
       <div className="[container-type:inline-size]">
         {/* As large as the column allows. */}
-        <output aria-live={quiet ? 'off' : undefined} className="mt-2 block whitespace-nowrap font-price leading-none tracking-[-0.02em] tabular-nums" style={{ fontSize: `min(4.5rem, ${(100 / ems(price)).toFixed(2)}cqw)` }} data-testid="price">{price}</output>
+        <output aria-live={quiet ? 'off' : undefined} className="mt-2 block whitespace-nowrap font-price leading-none tracking-[-0.02em] text-accent" style={{ fontSize: `min(var(--price-most, 4.5rem), calc(${(100 / ems(price)).toFixed(2)}cqw * var(--price-slim, 1)))` }} data-testid="price">{price}</output>
       </div>
       <p className="mt-5 flex items-center gap-2.5 text-xl font-medium" data-testid="reason">
         <Swatch decidedBy={words.decidedBy} />
@@ -60,7 +60,7 @@ export function Headline({ scenario, unknown, answer, words, where, quiet, onCha
           {best.position.loan <= 0 ? 'to own, with no loan.' : <>with {aLoan(best.name)} at {percent(best.position.annualRate)} and {usd(best.position.down)} down ({percent(best.position.down / best.position.price, 1)}).</>}
         </p>
       )}
-      {words.cautions.map((c) => <p key={c} className="mt-3 border-l-2 border-ink pl-3 leading-relaxed" data-testid="caution">{c}</p>)}
+      {words.cautions.map((c) => <p key={c} className="mt-3 border-l-2 border-accent pl-3 leading-relaxed" data-testid="caution">{c}</p>)}
     </div>
   )
 }

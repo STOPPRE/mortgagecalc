@@ -5,6 +5,7 @@ import { useId, useMemo, useState, type ReactNode } from 'react'
 import { compareGrowth, resample, type GrowthInput } from '@/engine/growth'
 import { cloneState, DEFAULT_STATE, validate } from '@/components/growth/inputs'
 import { encodeState } from '@/components/growth/share'
+import { accentOf, type CalculatorId } from '@/components/suite/calculators'
 import { moneyWhole } from '@/components/suite/format'
 import { lerpNumber, DURATION } from '@/components/suite/motion'
 import { niceScale } from '@/components/suite/scale'
@@ -13,7 +14,7 @@ import { MiniChart } from './MiniChart'
 import type { MortgageExample } from './mortgage-example'
 
 function Card({ id, kind, title, text, result, note, chart, slider, link }: {
-  id: string
+  id: CalculatorId
   kind: string
   title: ReactNode
   text: string
@@ -25,7 +26,7 @@ function Card({ id, kind, title, text, result, note, chart, slider, link }: {
 }) {
   const box = useId()
   return (
-    <article className="calc-card" data-testid={`card-${id}`}>
+    <article className="calc-card" data-accent={accentOf(id)} data-testid={`card-${id}`}>
       <p className="plate-caption"><span>{kind}</span></p>
       <div className="calc-card-body">
         <h2 className="calc-card-title">{title}</h2>

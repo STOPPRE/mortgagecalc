@@ -5,7 +5,15 @@ import { DEFAULT_SCENARIO, evaluate, evaluateHome, parseMoney, placeOf, usd, typ
 import type { Market } from '@/server/market'
 
 /** Every test also fails if the page reports an error, unless it lists that error as expected. */
-export const test = base.extend<{ expected: RegExp[]; quiet: void }>({
+export const test = base.extend<{ expected: RegExp[]; quiet: void; unfolded: boolean; unfold: void }>({
+  /** The mortgage page with its parts open, as someone left them earlier in the same tab. On a phone the details stay closed. */
+  unfolded: [true, { option: true }],
+  unfold: [async ({ page, unfolded }, use) => {
+    if (unfolded) await page.addInitScript(() => {
+      try { sessionStorage.setItem('fincast.mortgage.open', JSON.stringify(['loans', 'map', 'history', ...(!/Android|iPhone/.test(navigator.userAgent) && innerWidth >= 768 ? ['details'] : [])])) } catch {}
+    })
+    await use()
+  }, { auto: true }],
   expected: [[], { option: true }],
   quiet: [async ({ page, expected }, use) => {
     const errors: string[] = []

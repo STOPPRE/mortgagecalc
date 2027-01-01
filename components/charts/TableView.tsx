@@ -3,11 +3,11 @@ export function TableView({ name, caption, head, rows, testId }: { name: string;
   return (
     <details className="mt-2" data-testid={testId}>
       <summary className="link inline-flex min-h-11 cursor-pointer items-center text-soft print:no-underline [&::-webkit-details-marker]:hidden">{name}</summary>
-      <div className="mt-2 max-h-[26rem] w-fit max-w-full overflow-auto border border-line print:max-h-none print:overflow-visible" tabIndex={0} role="region" aria-label={caption}>
+      <div className="mt-2 max-h-[26rem] w-fit max-w-full overflow-auto border border-rule print:max-h-none print:overflow-visible" tabIndex={0} role="region" aria-label={caption}>
         <table className="border-collapse text-[0.9375rem] tabular-nums">
           <caption className="sr-only">{caption}</caption>
           <thead className="sticky top-0 bg-sheet print:static">
-            <tr>{head.map((h, i) => <th key={h} scope="col" className={`whitespace-nowrap border-b border-line px-3 py-2 font-medium ${i ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>
+            <tr>{head.map((h, i) => <th key={h} scope="col" className={`whitespace-nowrap border-b border-rule px-3 py-2 font-medium ${i ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map((row) => (

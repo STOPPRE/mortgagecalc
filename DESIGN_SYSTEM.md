@@ -3,42 +3,69 @@
 The suite is styled with **VeraGood Atelier 0.5.0**. This file records what it takes
 from Atelier, how it applies the chart and motion rules, and where it departs from them.
 
-The home page and the growth calculator use it. The mortgage calculator still has its own look
-(`app/globals.css` and Tailwind) until its redesign, and a layout of its own, so the two never mix.
+Every page uses it. The home page and the growth calculator are written in plain CSS (`app/styles/suite.css`). The
+mortgage calculator keeps Tailwind (`app/globals.css`) and a layout of its own, because the chat view is built from
+the same parts. Both load `app/styles/frame.css`, so the masthead, the buttons and the accents are the same files.
 
 ## Adding a calculator
 
 1. Put its math in `engine/`, with tests. The page and the agent tools call the same function.
 2. Make its page in `app/(suite)/<name>/page.tsx` and its parts in `components/<name>/`.
 3. Build it from `components/suite/`: `Masthead`, `Colophon`, `Fields`, `CopyLink`, `CountedMoney`, `SeriesKey`, the motion hooks, and the axis, format and CSV helpers.
-4. Add a line to `components/suite/calculators.ts`, a card to `components/home/cards.tsx`, and the page's address to `next.config.js`.
+4. Add a line to `components/suite/calculators.ts`, with its accent, a card to `components/home/cards.tsx`, and the page's address to `next.config.js`.
+
+## Accents
+
+Each calculator has one color for its headline figures, main chart, buttons and its line in the menu. Gold stays for
+FinCast itself and the home page. `accent` in `components/suite/calculators.ts` picks it, and `data-accent` on the
+page applies it, so giving a calculator another color is a change of one word. The mortgage page's accent is also
+written out in `app/globals.css` for the chat view and the night section.
+
+| Accent | For | Light, on page and card | Dark, on page and card | From |
+| --- | --- | --- | --- | --- |
+| gold | FinCast, home | `#80602a`, 5.2 and 4.7 | `#d8bc80`, 9.4 and 8.3 | Atelier gold |
+| blue | Mortgage | `#305d78`, 6.3 and 5.8 | `#a4c9e1`, 9.9 and 8.7 | Atelier info |
+| green | Growth | `#326347`, 6.2 and 5.7 | `#a2cfb0`, 10.0 and 8.8 | Atelier success |
+| clay | Loan payoff, to come | `#8f4f2d`, 5.7 and 5.2 | `#e3ab8b`, 8.6 and 7.6 | Ours, after the brand's terracotta |
+| plum | Start early or late, to come | `#7d4a5a`, 6.3 and 5.7 | `#dcb0bd`, 9.1 and 8.0 | Ours, after the brand's dusty rose |
+
+The numbers are contrast ratios. Small text needs 4.5. Brick (Atelier error) is for errors, losses and limits, never an
+accent. Amber (Atelier warning) is too close to gold to be one. Slate is for chart lines only: it is too faint for text.
+
+## The mortgage page
+
+The answer, what decides it and the roof chart come first. The details, the loan types, the map and past rates open on
+request (`components/calculator/Fold.tsx`), stay open in that tab, and are always on paper. On the roof, gold means income decides,
+blue cash, brick the loan limit and gray the down payment, here and everywhere else on the page.
 
 ## Where the tokens come from
 
 | File | What it is |
 | --- | --- |
 | `app/styles/atelier-tokens.css` | A verbatim copy of Atelier's generated web tokens (`generated/web/tokens.css`, source revision `0a121c5`). Do not edit it. To update, copy the regenerated file over it. |
-| `app/styles/suite.css` | The suite's own styles. Every color, radius, duration and easing in it is a token. |
+| `app/styles/frame.css` | What every page shares: type, accents, the masthead, buttons and icons. Its colors are tokens, apart from clay and plum. |
+| `app/styles/suite.css` | The rest, for the pages in `app/(suite)`. Every color, radius, duration and easing in it is a token. |
+| `app/globals.css` | The mortgage page and the chat view. The same colors written out, because the chat view has no other file. |
 
 The chart material stops (`--vg-chart-1-shadow`, `-light`, `-body`, `-edge`) are not in the
 generated token file; Atelier ships them in its component stylesheet. They are declared at
-the top of `suite.css` with the values from Atelier's `tokens.json`.
+the top of `frame.css` with the values from Atelier's `tokens.json`.
 
 ## What is used
 
-- **Color.** Semantic roles only: `--vg-bg`, `--vg-surface`, `--vg-text`, `--vg-muted`, `--vg-line`, `--vg-gold`, `--vg-chart`, `--vg-control-border`, `--vg-focus-ring` and the status colors. Light and dark are separate mappings selected with `data-theme` on `<html>`. Gold is emphasis: headline figures, the measured series, the selected tab.
-- **Type.** Cormorant Garamond for editorial headings and headline figures, with the second line in gold italic. Inter for interface and body text. The eyebrow is Inter 500, uppercase, 0.17em tracking, gold. The wordmark is Georgia, uppercase, 0.19em tracking. Next downloads both families when the site is built and serves them itself, so a visitor's browser contacts no font service.
+- **Color.** Semantic roles only: `--vg-bg`, `--vg-surface`, `--vg-text`, `--vg-muted`, `--vg-line`, `--vg-gold`, `--vg-chart`, `--vg-control-border`, `--vg-focus-ring` and the status colors. Light and dark are separate mappings selected with `data-theme` on `<html>`. Gold is emphasis: headline figures, the measured series, the selected tab. On a calculator's page its accent does that.
+- **Type.** Cormorant Garamond for editorial headings and headline figures, with the second line in italic, in the accent. Inter for interface and body text. The eyebrow is Inter 500, uppercase, 0.17em tracking, in the accent. The wordmark is Georgia, uppercase, 0.19em tracking. Next downloads both families when the site is built and serves them itself, so a visitor's browser contacts no font service.
 - **Shape.** Fields 4px, buttons 5px, cards 6px, figure plates square. Content is separated by 1px `--vg-line` hairlines; shadows appear only on floating layers (tooltips).
-- **Controls.** 44px minimum targets, visible labels, 2px gold focus ring, errors as text with `aria-invalid`, switches as `input[type=checkbox][role=switch]`.
+- **Controls.** 44px minimum targets, visible labels, 2px focus ring, errors as text with `aria-invalid`, switches as `input[type=checkbox][role=switch]`.
 
 ## Charts
 
-Atelier's chart rule: the measured series carries the Signature gold reflection, comparisons
+Atelier's chart rule: the measured series carries the Signature reflection in the page's accent, comparisons
 are flat quiet slate, the baseline is an honest zero, exact values are available, and the
 finding sits beside the plot.
 
-- **Balance by year.** Scenario 2 is the gold line with the reflection rotated into a vertical fill beneath it (48% opacity). Scenario 1 is the slate comparison, dashed, with a surface-colored casing so it stays legible where it crosses the gold. The y-axis starts at zero.
-- **Put in and growth.** The Signature horizontal comparison. Money put in is flat slate; growth is the gold reflection along the bar's length (stops at 0, 55 and 100%). Both bars share one zero-based scale, with a 2px surface gap between segments. A loss is drawn as a hatched outline in the error color and labeled "Lost".
+- **Balance by year.** Scenario 2 is the accent line with the reflection rotated into a vertical fill beneath it (48% opacity). Scenario 1 is the slate comparison, dashed, with a surface-colored casing so it stays legible where it crosses the fill. The y-axis starts at zero.
+- **Put in and growth.** The Signature horizontal comparison. Money put in is flat slate; growth is the accent's reflection along the bar's length (stops at 0, 55 and 100%). Both bars share one zero-based scale, with a 2px surface gap between segments. A loss is drawn as a hatched outline in the error color and labeled "Lost".
 - **Identity is never color alone.** Each scenario has a line style (dashed or solid) as well as a color, a legend with values, and the schedule table as the data table.
 - **Inspection.** Pointer: a crosshair with a tooltip listing both values and the difference. Keyboard: the chart is one tab stop; arrow keys move a year, Page Up and Page Down move five, Home and End jump to the ends, and each position is announced. On narrow screens the caption and legend become the readout instead of a floating tooltip, so nothing covers the lines.
 
@@ -58,7 +85,7 @@ finite, no loops, useful when still, and the device's reduced-motion setting alw
 | Hover, focus, switch, tab | `transition` 240ms | Color and position ease |
 | Inputs change | `icon` 600ms | Lines, both axes, bars and headline figures move to their new values. Interruptible: a new change starts from what is on screen |
 | First view | `reveal` 900ms | The growth chart draws from left to right, bars extend, hero text settles |
-| Once | `light-study` 1500ms | The hero study draws; one pass of light crosses the gold bars |
+| Once | `light-study` 1500ms | The hero study draws; one pass of light crosses the growth bars |
 
 Nothing repeats. With reduced motion every state appears at once. When the page is
 printed, reveals that were waiting to scroll into view complete immediately.

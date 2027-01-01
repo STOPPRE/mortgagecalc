@@ -41,13 +41,13 @@ export function Hero() {
           <svg viewBox="0 0 400 250" preserveAspectRatio="none" focusable="false">
             <defs>
               <linearGradient id="hero-gold" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="var(--vg-chart-1-shadow)" />
-                <stop offset="0.55" stopColor="var(--vg-chart-1-light)" />
-                <stop offset="1" stopColor="var(--vg-chart-1-body)" />
+                <stop offset="0" stopColor="var(--accent-shadow)" />
+                <stop offset="0.55" stopColor="var(--accent-light)" />
+                <stop offset="1" stopColor="var(--accent-body)" />
               </linearGradient>
               <linearGradient id="hero-wash" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0" stopColor="var(--vg-chart-1-body)" stopOpacity="0" />
-                <stop offset="1" stopColor="var(--vg-chart-1-light)" stopOpacity="0.38" />
+                <stop offset="0" stopColor="var(--accent-body)" stopOpacity="0" />
+                <stop offset="1" stopColor="var(--accent-light)" stopOpacity="0.38" />
               </linearGradient>
             </defs>
             <line className="hero-rule" x1="16" y1="226" x2="384" y2="226" />

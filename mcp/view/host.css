@@ -5,15 +5,15 @@
 @media screen {
   :root {
     --sheet: var(--color-background-primary, #ffffff);
-    --board: var(--color-background-secondary, #edf1f2);
-    --ink: var(--color-text-primary, #14262c);
-    --soft: var(--color-text-secondary, #4a5f67);
+    --board: var(--color-background-secondary, #ece8df);
+    --ink: var(--color-text-primary, #162e3d);
+    --soft: var(--color-text-secondary, #576260);
   }
   :root[data-theme='dark'] {
-    --sheet: var(--color-background-primary, #1b3841);
-    --board: var(--color-background-secondary, #132a31);
-    --ink: var(--color-text-primary, #eaf1f0);
-    --soft: var(--color-text-secondary, #a9c0c4);
+    --sheet: var(--color-background-primary, #0d1c27);
+    --board: var(--color-background-secondary, #132834);
+    --ink: var(--color-text-primary, #f2ebde);
+    --soft: var(--color-text-secondary, #a9b7bd);
   }
 }
 :root,
@@ -21,12 +21,30 @@
   --line: color-mix(in srgb, var(--ink) 58%, var(--sheet));
   --rule: color-mix(in srgb, var(--ink) 18%, var(--sheet));
   --font-text: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --font-title: var(--font-text);
   --font-price: var(--font-text);
+  --price-most: 4.5rem;
+  --price-slim: 1;
+  --accent: var(--cash-ink);
 }
 html,
 body {
   margin: 0;
   background: transparent;
+}
+.title,
+.subtitle,
+.opener-name {
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.title {
+  font-size: 1.5rem;
+  line-height: 1.33;
+}
+.subtitle {
+  font-size: 1.25rem;
+  line-height: 1.4;
 }
 .font-price {
   font-weight: 700;

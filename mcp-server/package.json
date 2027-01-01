@@ -1,8 +1,8 @@
 {
   "name": "afford-calc-mcp",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "US home affordability tools for AI agents, over stdio. Built from ../mcp by `npm run mcp:build` in the repo root.",
+  "description": "FinCast's calculators for AI agents: US home buying, savings growth and loan payoff, over stdio. Built from ../mcp by `npm run mcp:build` in the repo root.",
   "type": "module",
   "main": "dist/index.js",
   "bin": { "afford-calc-mcp": "dist/index.js" },

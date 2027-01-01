@@ -1,8 +1,9 @@
-# Home Affordability MCP server
+# FinCast MCP server
 
 Lets an AI agent do real US home-buying math: how much house someone can afford, whether a specific
-home works, which loan is better, and where their budget goes furthest. It uses the same engine as the
-web calculator, so both always give the same answer.
+home works, which loan is better, and where their budget goes furthest. It also projects savings, plans loan
+payoffs and compares starting to invest early or late. It uses the same engine as the web pages, so both
+always give the same answer.
 
 It runs two ways, with the same tools:
 
@@ -54,8 +55,11 @@ mortgage rates when it starts answering, and falls back to the ones it was built
 | `find_affordable_places` | "Where could I buy?" Counties where at least half of the homes are within reach, highest home values first |
 | `project_loan` | "What happens over time?" Payoff date, interest, when mortgage insurance ends, what extra payments save |
 | `get_housing_market_data` | Current rates, and one place's home value, property tax, insurance and loan limits, each with its source |
+| `project_growth` | "What will $500 a month become?" One plan, or two side by side, in future or today's dollars |
+| `plan_loan_payoff` | "What if I pay $100 more a month?" When a car, student or other loan ends, and what extra payments save |
+| `compare_start_ages` | "Is it too late to start?" Investing early and stopping against starting later and keeping on |
 
-No tool needs more than two inputs: income and cash to find a price, or just the price to check a home.
+The home tools need two inputs at most: income and cash to find a price, or just the price to check a home.
 Everything else has a sensible default, and every answer lists the defaults it used, so the agent can say
 so or ask. Mistakes come back as a sentence the agent can act on ("Interest rate is in percent. For 6.5%,
 enter 6.5, not 0.065.").

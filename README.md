@@ -21,7 +21,7 @@ Calculators for money decisions that take years to play out, in one design and w
 - **Your place.** Property tax, insurance, loan limits and closing costs for any US county, city or ZIP code.
 - **A home you found.** Whether it fits, and if not, how much income, cash or debt it would take.
 - **This week's mortgage rate**, or the one you were quoted.
-- **For AI agents too.** The same math as an MCP server with six tools, and a live chart in chat apps that can show one. See [mcp-server/README.md](mcp-server/README.md).
+- **For AI agents too.** The same math as an MCP server with nine tools for all four calculators, and a live mortgage chart in chat apps that can show one. See [mcp-server/README.md](mcp-server/README.md).
 
 ## Run it
 

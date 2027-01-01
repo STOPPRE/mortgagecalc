@@ -49,9 +49,19 @@ export const footer = {
   })).describe('Every input that was not given, and what was used instead. Tell the user about the ones that matter'),
   notes: z.array(z.string()).describe('Things to know before relying on this answer'),
 }
+/** The same for the calculators that need no place or rate of the week, in fewer words: every conversation carries them. */
+export const shortFooter = {
+  assumptions: z.array(z.object({ field: z.string(), value: z.number(), source: z.string() })).describe('Inputs that were not given, and what was used instead'),
+  notes: z.array(z.string()).describe('Things to know before relying on this answer'),
+}
 /** Which numbers are nobody's published price, for the end of every answer with a price in it. */
 export const WORKED_OUT = 'Worked out from published lending rules. Our own estimates, where no number was sent: property tax, home insurance, closing costs (without owner\'s title insurance), and what score and down payment do to a conventional loan\'s rate. Mortgage insurance on conventional loans is always our own estimate.'
 export const footerOf = (c: Context) => ({ assumptions: c.assumptions, notes: c.notes })
+
+const MILESTONES = [1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 35, 40, 50, 60]
+/** The years worth telling, unless every one was asked for: milestones, today and the last. */
+export const cutShort = <T>(rows: T[], year: (row: T) => number, all = false): T[] =>
+  rows.filter((row, i) => all || i === rows.length - 1 || year(row) === 0 || MILESTONES.includes(year(row)))
 
 export const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`
 

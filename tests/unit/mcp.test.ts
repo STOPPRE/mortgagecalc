@@ -42,9 +42,9 @@ function addsUp({ data: { loan, monthly, cash } }: Answer) {
 }
 
 describe('what an agent sees before calling anything', () => {
-  it('lists six read-only tools, fully described', async () => {
+  it('lists nine read-only tools, fully described', async () => {
     const { tools } = await client.listTools()
-    expect(tools.map((t) => t.name)).toEqual(['estimate_affordability', 'evaluate_home', 'compare_scenarios', 'find_affordable_places', 'project_loan', 'get_housing_market_data'])
+    expect(tools.map((t) => t.name)).toEqual(['estimate_affordability', 'evaluate_home', 'compare_scenarios', 'find_affordable_places', 'project_loan', 'get_housing_market_data', 'project_growth', 'plan_loan_payoff', 'compare_start_ages'])
     for (const t of tools) {
       expect(t.title, t.name).toBeTruthy()
       expect(t.annotations, t.name).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true })
@@ -66,7 +66,11 @@ describe('what an agent sees before calling anything', () => {
       expect(undescribed.filter((k) => !/\.(scenarios|home_price_usd)$/.test(k))).toEqual([])
     }
     // The whole list is read into an agent's context on every conversation.
-    expect(JSON.stringify(tools).length).toBeLessThan(60_000)
+    const added = ['project_growth', 'plan_loan_payoff', 'compare_start_ages']
+    const size = (suite: boolean) => JSON.stringify(tools.filter((t) => added.includes(t.name) === suite)).length
+    expect(size(false)).toBeLessThan(60_000)
+    // The home tools keep the limit they always had. A tool for another calculator gets 5,000 characters or so.
+    expect(size(true)).toBeLessThan(added.length * 5_000)
   })
 
   it('gives every value one type, as some model providers accept no lists of types', async () => {
@@ -86,7 +90,7 @@ describe('what an agent sees before calling anything', () => {
 
   it('tells the agent which tool answers which question', () => {
     const text = client.getInstructions()!
-    for (const name of ['estimate_affordability', 'evaluate_home', 'compare_scenarios', 'find_affordable_places', 'project_loan', 'get_housing_market_data']) expect(text).toContain(name)
+    for (const name of ['estimate_affordability', 'evaluate_home', 'compare_scenarios', 'find_affordable_places', 'project_loan', 'get_housing_market_data', 'project_growth', 'plan_loan_payoff', 'compare_start_ages']) expect(text).toContain(name)
     expect(text.length).toBeLessThan(2_000)
   })
 
@@ -113,6 +117,7 @@ describe('what an agent sees before calling anything', () => {
     expect(views).toEqual({
       estimate_affordability: VIEW_URI, evaluate_home: VIEW_URI,
       compare_scenarios: undefined, find_affordable_places: undefined, project_loan: undefined, get_housing_market_data: undefined,
+      project_growth: undefined, plan_loan_payoff: undefined, compare_start_ages: undefined,
     })
     const { contents: [page] } = await client.readResource({ uri: VIEW_URI })
     expect(page).toMatchObject({ uri: VIEW_URI, mimeType: 'text/html;profile=mcp-app', _meta: { ui: { prefersBorder: false } } })

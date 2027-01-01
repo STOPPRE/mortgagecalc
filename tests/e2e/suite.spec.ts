@@ -52,6 +52,20 @@ test.describe('the home page', () => {
     await expect(page.locator('#lateFrom')).toHaveValue('30')
     await expect(page.getByTestId('finding')).toContainText('Starting late finishes $118,864 ahead.')
   })
+  test('draws what the sliders say', async ({ page }) => {
+    await openHome(page)
+    // Ten years as agreed, and 7 years 2 months with the extra money: two whole years have come off.
+    const off = page.getByTestId('drawing-payoff').locator('[data-off]')
+    await expect(off).toHaveCount(2)
+    await page.getByTestId('card-payoff').getByRole('slider').fill('0')
+    await expect(off).toHaveCount(0)
+    for (const id of ['mortgage', 'growth', 'early']) {
+      const [drawing, slider] = [page.getByTestId(`drawing-${id}`), page.getByTestId(`card-${id}`).getByRole('slider')]
+      const before = await drawing.innerHTML()
+      await slider.fill((await slider.getAttribute('max'))!)
+      await expect.poll(() => drawing.innerHTML()).not.toBe(before)
+    }
+  })
   test('has a mortgage card that agrees with the mortgage page', async ({ page }) => {
     await openHome(page)
     const card = page.getByTestId('card-mortgage')

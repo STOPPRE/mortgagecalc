@@ -12,8 +12,15 @@ the same parts. Both load `app/styles/frame.css`, so the masthead, the buttons a
 1. Put its math in `engine/`, with tests. The page and the agent tools call the same function.
 2. Make its page in `app/(suite)/<name>/page.tsx` and its parts in `components/<name>/`.
 3. Build it from `components/suite/`: `Masthead`, `Hero`, `Colophon`, `Fields`, `CopyLink`, `CountedMoney`, `SeriesKey`, `TimeChart` (one or two lines over the years), `SplitBars` (what a total is made of), `Schedule` (the table and its CSV), `useSavedForm` (links and the last visit), the motion hooks, and the checks, axis, format and CSV helpers.
-4. Add a line to `components/suite/calculators.ts`, with its accent, a card to `components/home/cards.tsx`, and the page's address to `next.config.js`.
+4. Add a line to `components/suite/calculators.ts`, with its accent, a card to `components/home/cards.tsx` with a drawing of its own, and the page's address to `next.config.js`.
 5. Give agents a tool for it in `mcp/tools/`, listed in `mcp/server.ts`, that says the same as the page. `tests/unit/mcp-suite.test.ts` compares the two.
+
+## Drawings
+
+The home page has no charts. Each card has a drawing of one thing that stands for its calculator: a house, two plants, a
+chain, two hourglasses. They are in `components/home/drawings.tsx`, made of a 1.5px line, a tint, a solid and a hatch for
+shade, all from the card's accent, with slate for what it is compared with. A drawing has to follow the slider and tell the
+truth: a link is a year of the loan, the taller plant is the larger amount, and the sand is the time each saver has.
 
 ## Accents
 

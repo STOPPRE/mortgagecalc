@@ -329,11 +329,6 @@ html[data-restoring] .restorable {
   color: var(--accent);
 }
 
-.calc-card-text {
-  max-width: 52ch;
-  color: var(--vg-muted);
-}
-
 .calc-card-result {
   font: var(--text-body);
 }
@@ -369,58 +364,93 @@ html[data-restoring] .restorable {
   align-self: flex-start;
 }
 
-.mini {
-  position: relative;
-  height: clamp(150px, 15vw, 210px);
+.drawing {
+  overflow: hidden;
+  padding: clamp(14px, 2vw, 28px) clamp(10px, 1.5vw, 20px) clamp(8px, 1.3vw, 18px);
+  border-bottom: 1px solid var(--vg-line);
+  background: color-mix(in srgb, var(--accent) 9%, var(--vg-bg));
 }
 
-.mini svg {
+.drawing svg {
+  /* The chain comes in from beyond the edge. */
+  overflow: visible;
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 
-.mini-rule {
-  stroke: var(--vg-control-border);
-  vector-effect: non-scaling-stroke;
-}
-
-.mini-line {
+.drawn-line,
+.drawn-hatch,
+.drawn-faint {
   fill: none;
-  stroke-width: 2.5;
+  stroke: var(--accent);
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
 }
 
-.mini-casing {
-  vector-effect: non-scaling-stroke;
+.drawn-hatch {
+  stroke-width: 1;
+  opacity: 0.55;
 }
 
-.mini-line.gold {
+.drawn-faint {
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.drawn-tint {
+  fill: color-mix(in srgb, var(--accent) 26%, var(--vg-surface));
+}
+
+.drawn-paper {
+  fill: var(--vg-surface);
+}
+
+.drawn-solid {
+  fill: var(--accent);
+}
+
+/* Lines cut out of a solid part. */
+.drawn-knock {
+  fill: none;
+  stroke: var(--vg-surface);
+  opacity: 0.5;
+}
+
+/* What the accent is compared with. */
+.drawn-slate {
+  --accent: var(--vg-muted);
+}
+
+.drawn-text {
+  font: 500 15px var(--font-body);
+  fill: var(--accent);
+  text-anchor: middle;
+}
+
+.drawn-text.knock {
+  fill: var(--vg-surface);
+}
+
+.drawn-sand {
+  fill: color-mix(in srgb, var(--accent) 55%, var(--vg-surface));
+}
+
+.drawn-sand-run {
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--vg-surface));
+  stroke-width: 2.5;
+}
+
+.drawn-link {
+  fill: none;
   stroke: var(--accent);
+  stroke-width: 11;
 }
 
-.mini-line.slate {
-  stroke: var(--vg-chart);
-  stroke-dasharray: 6 4;
-}
-
-.mini-dot {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  border: 2px solid var(--vg-surface);
-  border-radius: 50%;
-}
-
-.mini-dot.gold {
-  background: var(--accent);
-}
-
-.mini-dot.slate {
-  background: var(--vg-chart);
+.drawn-link.inner {
+  stroke: color-mix(in srgb, var(--accent) 40%, var(--vg-surface));
+  stroke-width: 7;
 }
 
 /* ---------- Workspace ---------- */

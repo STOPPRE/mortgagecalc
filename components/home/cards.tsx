@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useId, useMemo, useState, type ReactNode } from 'react'
-import { compareGrowth, resample, type GrowthInput } from '@/engine/growth'
+import { compareGrowth, type GrowthInput } from '@/engine/growth'
 import { cloneState, DEFAULT_STATE, validate } from '@/components/growth/inputs'
 import { encodeState } from '@/components/growth/share'
 import { DEFAULT_STATE as LOAN, encodeState as loanLink, validate as checkLoan } from '@/components/payoff/inputs'
@@ -11,20 +11,15 @@ import { DEFAULT_STATE as SAVERS, encodeState as saversLink, validate as checkSa
 import { compareStart, type StartInput } from '@/engine/start'
 import { accentOf, type CalculatorId } from '@/components/suite/calculators'
 import { moneyWhole } from '@/components/suite/format'
-import { lerpNumber, DURATION } from '@/components/suite/motion'
-import { niceScale } from '@/components/suite/scale'
-import { useTween } from '@/components/suite/use-motion'
-import { MiniChart } from './MiniChart'
+import { Chain, Hourglasses, House, Plants } from './drawings'
 import type { MortgageExample } from './mortgage-example'
 
-function Card({ id, kind, title, text, result, note, chart, slider, link }: {
+function Card({ id, title, result, note, drawing, slider, link }: {
   id: CalculatorId
-  kind: string
   title: ReactNode
-  text: string
   result: ReactNode
   note: string
-  chart: ReactNode
+  drawing: ReactNode
   slider: { label: string; min: number; max: number; step: number; value: number; onChange: (value: number) => void; format?: (value: number) => string }
   link: ReactNode
 }) {
@@ -32,11 +27,9 @@ function Card({ id, kind, title, text, result, note, chart, slider, link }: {
   const said = (slider.format ?? moneyWhole)(slider.value)
   return (
     <article className="calc-card" data-accent={accentOf(id)} data-testid={`card-${id}`}>
-      <p className="plate-caption"><span>{kind}</span></p>
+      {drawing}
       <div className="calc-card-body">
         <h2 className="calc-card-title">{title}</h2>
-        <p className="calc-card-text">{text}</p>
-        {chart}
         <p className="calc-card-result" aria-live="polite">{result}</p>
         <div className="calc-card-slider">
           <label htmlFor={box}>{slider.label}</label>
@@ -62,13 +55,12 @@ export function MortgageCard({ example: { steps, rate, cash, debts } }: { exampl
   const [{ income: min }, { income: next }] = steps
   const step = steps.find((s) => s.income === income)!
   const max = steps[steps.length - 1]
-  const mark = useTween((income - min) / (max.income - min), lerpNumber, DURATION.transition)
+  const most = Math.max(...steps.map((s) => s.price))
   return (
     <Card
-      id="mortgage" kind="Mortgage"
+      id="mortgage"
       title={<>How much house <em>can you afford?</em></>}
-      text="The highest price a lender’s rules allow, what holds it there, and what would raise it."
-      chart={<MiniChart lines={[{ values: steps.map((s) => s.price), tone: 'gold', mark }]} max={niceScale(Math.max(...steps.map((s) => s.price))).max} />}
+      drawing={<House bays={2 + Math.round((step.price / most) * 5)} />}
       result={<>Up to about <strong>{moneyWhole(Math.round(step.price / 1000) * 1000)}</strong>. {HELD_BY[step.decidedBy]}</>}
       slider={{ label: 'Yearly income', min, max: max.income, step: next - min, value: income, onChange: setIncome }}
       note={`Example: ${moneyWhole(cash)} saved, ${moneyWhole(debts)} of monthly debts and a ${rate}% rate, with US average taxes and insurance.`}
@@ -87,13 +79,13 @@ export function GrowthCard() {
   const input = validate(state).values as GrowthInput
   const model = compareGrowth(input)
   const [slow, fast] = model.scenarios
-  const max = useTween(niceScale(model.maxBalance).max, lerpNumber, DURATION.transition)
+  /** The root keeps the plant of someone who saves little from vanishing. */
+  const tall = Math.min(1, Math.sqrt(fast.summary.finalBalance / 1_250_000))
   return (
     <Card
-      id="growth" kind="Growth"
+      id="growth"
       title={<>Two futures, <em>side by side.</em></>}
-      text="What the same savings become at two rates of return, and how much of it is growth."
-      chart={<MiniChart lines={[{ values: resample(fast.points, 'balance', 48), tone: 'gold' }, { values: resample(slow.points, 'balance', 48), tone: 'slate' }]} max={max} />}
+      drawing={<Plants lead={{ size: tall, label: `${fast.ratePct}%` }} other={{ size: (tall * slow.summary.finalBalance) / fast.summary.finalBalance, label: `${slow.ratePct}%` }} />}
       result={<><strong>{moneyWhole(fast.summary.finalBalance)}</strong> at {fast.ratePct}%, or {moneyWhole(slow.summary.finalBalance)} at {slow.ratePct}%.</>}
       slider={{ label: 'Saved every month', min: 100, max: 2000, step: 50, value: monthly, onChange: setMonthly }}
       note={`Example: ${moneyWhole(fast.start)} to start, then ${input.years} years.`}
@@ -107,13 +99,11 @@ export function PayoffCard() {
   const state = { ...LOAN, extraMonthly: String(extra) }
   const input = checkLoan(state).values as PayoffInput
   const { agreed, plan, monthsSaved, interestSaved } = comparePayoff(input)
-  const end = useTween(plan.months / agreed.months, lerpNumber, DURATION.transition)
   return (
     <Card
-      id="payoff" kind="Loan payoff"
+      id="payoff"
       title={<>Pay it off <em>sooner.</em></>}
-      text="When a loan ends, what it costs in interest, and what paying a little extra saves."
-      chart={<MiniChart lines={[{ values: resample(plan.points, 'balance', 48), tone: 'gold', end }, { values: resample(agreed.points, 'balance', 48), tone: 'slate' }]} max={niceScale(input.balance).max} />}
+      drawing={<Chain years={Math.ceil(agreed.months / 12)} held={Math.ceil(plan.months / 12)} />}
       result={extra === 0 ? <><strong>{moneyWhole(agreed.interest)}</strong> of interest over {spell(agreed.months)}.</> : <><strong>{spell(monthsSaved)}</strong> sooner, with {moneyWhole(interestSaved)} less interest.</>}
       slider={{ label: 'Extra every month', min: 0, max: 500, step: 25, value: extra, onChange: setExtra }}
       note={`Example: ${moneyWhole(input.balance)} at ${input.ratePct}%, with ${spell(agreed.months)} left.`}
@@ -128,13 +118,11 @@ export function StartCard() {
   const input = checkSavers(state).values as StartInput
   const model = compareStart(input)
   const { early, late, leader, gap } = model
-  const max = useTween(niceScale(model.maxBalance).max, lerpNumber, DURATION.transition)
   return (
     <Card
-      id="early" kind="Early or late"
+      id="early"
       title={<>Start early, <em>or start late.</em></>}
-      text="Someone who invests for ten years and stops, against someone who starts later and keeps going."
-      chart={<MiniChart lines={[{ values: resample(early.points, 'balance', 48), tone: 'gold' }, { values: resample(late.points, 'balance', 48), tone: 'slate' }]} max={max} />}
+      drawing={<Hourglasses lead={1} other={(input.end - lateFrom) / (input.end - early.from)} />}
       result={<><strong>{moneyWhole(gap)}</strong> more from starting {leader === 'late' ? 'late' : 'early'}, with {moneyWhole(early.summary.contributed)} put in against {moneyWhole(late.summary.contributed)}.</>}
       slider={{ label: 'The late one starts at', min: 26, max: 55, step: 1, value: lateFrom, onChange: setLateFrom, format: (age) => `Age ${age}` }}
       note={`Example: ${moneyWhole(early.monthly)} a month at ${input.ratePct}%. The early one invests from ${early.from} to ${early.to}. Compared at ${input.end}.`}

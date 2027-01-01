@@ -97,7 +97,8 @@ npm run test:safari      # the same in Safari's engine
 npm run test:reference   # the solver against a separate brute-force one in Python
 ```
 
-The first time, `npx playwright install chromium webkit` gets the browsers.
+The first time, `npx playwright install chromium webkit` gets the browsers. On GitHub, every pull request also runs the
+browser tests in Safari's engine, on a Mac (`.github/workflows/safari.yml`).
 
 The engine is checked in two independent ways: a stand-in loan officer (`tests/unit/helpers/lender.ts`) that decides one
 application at a time from the published rules, and a brute-force solver in Python (`tests/reference/reference.py`). Neither

@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { annualTax, countsHousehold, evaluate, evaluateHome, explain, FIRST_HOME, HOUSEHOLD, placeOf, reachIn } from '@/engine'
+import { annualTax, countsHousehold, evaluate, evaluateHome, explain, FIRST_HOME, HOUSEHOLD, leastTax, placeOf, reachIn } from '@/engine'
 import { countyAreas, STATES } from '@/server/places'
 import { Fixable, ratioNotes, round, understand } from '../context'
 import { budget, buyer, costs, loan, place } from '../inputs'
@@ -64,6 +64,7 @@ export const findAffordablePlaces = calculator({
     if (florida && !purchase.florida_resident) {
       c.notes.push('Florida counties are worked out for someone who moves there after 2026. A buyer who lived in Florida by December 31, 2026 gets a larger homestead exemption and can reach higher prices there: send florida_resident true.')
     }
+    c.notes.push(...match.slice(0, limit).filter((r) => r.area.taxOver).map((r) => leastTax(r.area)))
     c.notes.push(...new Set(lent.flatMap(({ program, ratio }) => ratioNotes(program ?? '', ratio))))
     if (lent.some(({ program }) => countsHousehold(program, c.scenario))) {
       c.notes.push(`${HOUSEHOLD} A smaller household can't get the USDA loan that some of these prices count on: send usda_rural_area false${c.scenario.program === 'usda' ? ' and another loan_program' : ''} for theirs.`)
@@ -84,7 +85,7 @@ export const findAffordablePlaces = calculator({
     const data = { counties_checked: areas.length, counties_that_match: match.length, places, ...footerOf(c) }
     const text = [
       `${match.length} of ${areas.length} counties have at least ${minShare}% of homes within reach.`,
-      ...places.map((p, i) => `${i + 1}. ${p.location}: up to ${money(p.max_price_usd)}; ${p.share_within_reach_percent}% of homes are worth that or less. A typical home is ${money(p.typical_home_value_usd)}${p.typical_home_monthly_usd === null ? '' : `, about ${money(p.typical_home_monthly_usd)} a month`}. Property tax ${p.property_tax_percent}%.`),
+      ...places.map((p, i) => `${i + 1}. ${p.location}: up to ${money(p.max_price_usd)}; ${p.share_within_reach_percent}% of homes are worth that or less. A typical home is ${money(p.typical_home_value_usd)}${p.typical_home_monthly_usd === null ? '' : `, about ${money(p.typical_home_monthly_usd)} a month`}. Property tax ${match[i].area.taxOver ? 'at least ' : ''}${p.property_tax_percent}%.`),
       match.length > places.length ? `${match.length - places.length} more match. Raise limit or narrow states to see them.` : '',
       match.length ? '' : !areas.length ? 'Lower min_owned_homes to search counties with fewer homes.' : nowhere ? 'No price works in any of them. The notes say why.' : 'Lower min_share_within_reach_percent to see the closest ones.',
       words.assumed(c.assumptions), ...c.notes.map((n) => `Note: ${n}`), `${WORKED_OUT} Not a loan offer.`,

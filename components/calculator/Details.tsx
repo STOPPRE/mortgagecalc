@@ -103,7 +103,7 @@ export function Details({ scenario: s, area, market, best, onChange }: Props) {
           >
             <NumberField label="HOA dues a month" kind="money" field="hoaPerMonth" step={50} value={s.hoaPerMonth} onChange={(v) => v !== null && onChange({ hoaPerMonth: v })} testId="hoa" />
           </Cell>
-          <Cell label="Property tax a year" note={yours('propertyTaxPercent', from(area.taxFrom ?? area.label))}>
+          <Cell label="Property tax a year" note={yours('propertyTaxPercent', `${from(area.taxFrom ?? area.label)}${area.taxOver ? ': at least this' : ''}`)}>
             <NumberField label="Property tax a year, percent of price" kind="percent" field="propertyTaxPercent" step={0.1} value={s.propertyTaxPercent} estimate={estimates.tax} onChange={(propertyTaxPercent) => onChange({ propertyTaxPercent })} testId="tax" />
           </Cell>
           <Cell label="Insurance a year" note={yours('insurancePerYear', from(area.county ?? area.label))}>

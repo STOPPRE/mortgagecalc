@@ -906,6 +906,10 @@ describe('get_housing_market_data', () => {
     const counties = countyAreas().filter((a) => a.taxBasis === 'official').map((a) => a.label)
     expect(counties.length).toBeGreaterThan(10)
     for (const county of counties) expect(await taxIn(county), county).toMatchObject({ source: expect.stringMatching(/tax rates? .*\b20\d\d\b|\b20\d\d tax rates/), source_url: expect.not.stringContaining('census.gov') })
+    // Without an address, a state where taxes reset at a sale would be called the survey's.
+    const resets = new Map(countyAreas().filter((a) => a.taxBasis === 'reset').map((a) => [a.state, a.label]))
+    expect([...resets.keys()].sort()).toEqual(['AR', 'CA', 'FL', 'MD', 'MI', 'NM', 'OK'])
+    for (const county of resets.values()) expect(await taxIn(county), county).toMatchObject({ source: expect.stringMatching(/^State tax records/), source_url: expect.not.stringContaining('census.gov') })
   })
 
   it('has a town’s own tax in Michigan and Maryland, also for a ZIP code inside it', async () => {

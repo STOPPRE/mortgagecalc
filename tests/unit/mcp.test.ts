@@ -4,7 +4,7 @@ import fc from 'fast-check'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { closingSource, evaluate, INSURANCE_INDEX, placeOf, RULES } from '@/engine'
 import { getMarket, SAVED_QUOTE } from '@/server/market'
-import { getArea } from '@/server/places'
+import { countyAreas, getArea } from '@/server/places'
 import { cashBlock } from '@/mcp/outputs'
 import { SITE, VIEW_KEY, VIEW_URI, type Given } from '@/mcp/view/contract'
 import { ask, connect, type Answer } from './helpers/agent'
@@ -870,7 +870,7 @@ describe('get_housing_market_data', () => {
       const { data: { mortgage_rates: r }, text } = await ok('get_housing_market_data', {})
       return { rates: [r.one_year_ago_30_years_percent, r.five_years_ago_30_years_percent], text }
     }
-    // Read off data/rates.json by hand: December 2025 and 2021, June 2026 and 2022.
+    // Read off fixtures/rates.json by hand: December 2025 and 2021, June 2026 and 2022.
     expect((await then('2026-12-21')).rates).toEqual([6.24, 3.15])
     expect((await then('2027-06-07')).rates).toEqual([6.52, 5.55])
     const later = await then('2028-03-06')
@@ -887,12 +887,25 @@ describe('get_housing_market_data', () => {
 
   const taxIn = async (location: string) => (await ok('get_housing_market_data', { location })).data.property_tax
 
-  it('names the state whose own records a tax rate comes from, and the Census everywhere else', async () => {
-    // Taxes reset at a sale, or the bills run past what the survey counts to. New York County's rate is a rough one from the same records.
-    const records = { 'Los Angeles County, CA': /boe\.ca\.gov/, 'Westchester County, NY': /data\.ny\.gov/, 'New York County, NY': /data\.ny\.gov/, 'Bergen County, NJ': /nj\.gov/ }
-    for (const [county, url] of Object.entries(records)) expect(await taxIn(county), county).toMatchObject({ source: expect.stringMatching(/^State tax records/), source_url: expect.stringMatching(url) })
-    for (const county of ['Travis County, TX', 'Erie County, NY', 'Atlantic County, NJ', 'Cass County, ND']) expect(await taxIn(county), county).toMatchObject({ source: expect.stringMatching(/Census/), source_url: expect.stringMatching(/census\.gov/) })
+  it('names where a tax rate comes from, and how it was made', async () => {
+    const from = async (place: string, source: RegExp, url: RegExp) => expect(await taxIn(place), place).toMatchObject({ source: expect.stringMatching(source), source_url: expect.stringMatching(url) })
+    // Taxes reset at a sale.
+    await from('Los Angeles County, CA', /^State tax records/, /boe\.ca\.gov/)
+    // Bills run past what the survey counts to. These two are worked out from rates by town, so nobody may take them for the state's own.
+    await from('Westchester County, NY', /^Our own calculation from New York State's 2024 tax rates by town \(2023 in Westchester County\)$/, /data\.ny\.gov/)
+    await from('Bergen County, NJ', /^Our own calculation from New Jersey's 2025 tax rates by town$/, /nj\.gov/)
+    // This city has a rate of its own. The answer once named the Census.
+    await from('Falls Church, VA', /^The tax rate the City of Falls Church set for fiscal year 2027$/, /fallschurchva\.gov/)
+    // No official rate fits here. The answer once named the state's records.
+    for (const place of ['New York County, NY', 'Manhattan, NY', 'Suffolk County, NY']) await from(place, /^Our own rough estimate from the US Census Bureau/, /census\.gov/)
+    for (const place of ['Travis County, TX', 'Erie County, NY', 'Atlantic County, NJ', 'Fairfax County, VA', 'Cass County, ND']) await from(place, /^Our own calculation from the US Census Bureau/, /census\.gov/)
     expect((await taxIn('Cass County, ND')).source).toContain('state credit')
+  })
+
+  it('has a name, a year and an address for every rate made from official ones', async () => {
+    const counties = countyAreas().filter((a) => a.taxBasis === 'official').map((a) => a.label)
+    expect(counties.length).toBeGreaterThan(10)
+    for (const county of counties) expect(await taxIn(county), county).toMatchObject({ source: expect.stringMatching(/tax rates? .*\b20\d\d\b|\b20\d\d tax rates/), source_url: expect.not.stringContaining('census.gov') })
   })
 
   it('has a town’s own tax in Michigan and Maryland, also for a ZIP code inside it', async () => {

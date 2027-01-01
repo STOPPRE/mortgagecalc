@@ -14,7 +14,7 @@
 Loop until every line is true. Come back only when it is, or when something only a person can decide is in the way.
 
 1. `npm run typecheck` and `npm run build` finish without errors.
-2. `npm test` passes. New logic has tests, and they need no network: market data is replaced by the saved week.
+2. `npm test` passes. New logic has tests, and they need no network: market data is replaced by a fixed week, in `tests/unit/fixtures/`.
 3. `npm run test:e2e` and `npm run test:safari` pass. A new path through the page has a test that drives the real page.
 4. Every changed part has been looked at in a picture: 320, 390, 768 and 1440 px, light and dark.
 5. Tell the owner what to look at, and what was not checked.
@@ -72,7 +72,7 @@ Never call something done without a real check that passed. Never loosen a test 
   selection made by a script, and new digits then land in the middle of the old number. And if the page moves in that time, the
   click never arrives (`letGo`). `press` in `tests/e2e/inputs.spec.ts` clicks the way a hand does.
 - **Tests in Safari's engine:** no screenshots in traces, and no video. macOS keeps every frame until it restarts, and a full
-  run once filled this Mac's memory and disk. `boundingBox()` gives the old place of a chart label that moved, so measure inside
+  run once filled a Mac's memory and disk. `boundingBox()` gives the old place of a chart label that moved, so measure inside
   the page with `getBoundingClientRect()`.
 - "Today" is the date on the US East Coast (`usDay`). The rate table already holds next week's row, which starts on its Monday.
 - The BLS feed allows 25 calls a day. "The insurance index is not usable" in the log only means today's are used up.

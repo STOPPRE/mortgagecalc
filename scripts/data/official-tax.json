@@ -153,8 +153,13 @@
     }
   },
   "owners": {
-    "about": "The survey stops counting at $10,000 a year, so it cannot give a typical rate in these counties. Official effective rates, percent of value.",
-    "sources": { "NJ": "https://nj.gov/treasury//taxation/pdf/lpt/gtr/2025taxrates.pdf", "NY": "https://data.ny.gov/resource/iq85-sdzs.json" },
+    "about": "The survey stops counting at $10,000 a year, so it cannot give a typical rate in these counties. Percent of value. `values` come from official rates, and `names` says whose and when. For NJ this is the effective rate of the middle town, counted by owner-occupied homes (in Passaic County, 34031, by all homes). For NY it is the county, town and school rates together, weighted by value, without village and special-district taxes. Falls Church, VA (51610) sets its own. `lowConfidence` are our own rough estimates from the same survey: for Suffolk County (36103) from its single records, which go past $10,000, and for Manhattan (36061) the lowest rate that fits the bills there, $10,001 over the median value.",
+    "sources": { "NJ": "https://nj.gov/treasury//taxation/pdf/lpt/gtr/2025taxrates.pdf", "NY": "https://data.ny.gov/d/iq85-sdzs", "VA": "https://www.fallschurchva.gov/2424/Fiscal-Year-2027-Budget" },
+    "names": {
+      "NJ": "Our own calculation from New Jersey's 2025 tax rates by town",
+      "NY": "Our own calculation from New York State's 2024 tax rates by town (2023 in Westchester County)",
+      "VA": "The tax rate the City of Falls Church set for fiscal year 2027"
+    },
     "values": {
       "34003": 2.09, "34013": 2.25, "34019": 2.12, "34025": 1.69, "34027": 2.05, "34031": 2.27, "34035": 1.83, "34039": 2.11,
       "36059": 1.94, "36079": 2.54, "36087": 2.35, "36119": 2.26, "51610": 1.18

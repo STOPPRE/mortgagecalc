@@ -2,13 +2,14 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import rates from '@/data/rates.json'
 import { monthAt } from '@/engine/history'
 import { shareWithin, VALUE_EDGES, valueAtShare } from '@/engine/homes'
 import { annualInsurance, annualTax, costPieces, pieceAt } from '@/engine/place'
 import { currentQuote, daysBetween, parseAporTable } from '@/engine/rates'
 import { fhaBands, lenderFee, pmiBands, pricingBands, RULES } from '@/engine/rules'
 import { checkNumber, checkScenario } from '@/engine/validate'
+import fixedIndex from './fixtures/insurance-index.json'
+import fixedRates from './fixtures/rates.json'
 import { closingCosts } from './helpers/lender'
 import { between } from './helpers/numbers'
 import { buyer, placeArb } from './helpers/people'
@@ -42,8 +43,22 @@ describe('weekly rate table', () => {
     expect(daysBetween('2026-12-21', '2027-01-04')).toBe(14)
     expect(monthAt('1986-01', 372)).toBe('2017-01')
   })
-  it('ships a complete, plausible history', () => {
-    expect(rates.history.percent.every((p) => p > 2 && p < 15)).toBe(true)
+  it('ships a complete, plausible history, this week’s rates and an insurance index', () => {
+    // The real files. What a test imports gets the copies in fixtures/, which stay as they are. The chat view and the local server are built from the real ones.
+    const [rates, index] = ['rates', 'insurance-index'].map((name) => JSON.parse(readFileSync(`data/${name}.json`, 'utf8')))
+    const plausible = (p: number) => p > 2 && p < 15
+    expect(rates.history.percent.every(plausible)).toBe(true)
+    expect(Object.keys(rates.latest.percent)).toEqual(['10', '15', '20', '30'])
+    expect(Object.values<number>(rates.latest.percent).every(plausible)).toBe(true)
+    expect(index.latest).toEqual({ month: expect.stringMatching(/^20\d\d-(0[1-9]|1[0-2])$/), value: expect.any(Number), retrieved: expect.stringMatching(/^20\d\d-\d\d-\d\d$/) })
+    // The server judges a fresh one the same way.
+    expect(index.latest.value / index.base.value).toBeGreaterThan(0.7)
+    expect(index.latest.value / index.base.value).toBeLessThan(1.8)
+    // A refresh changes nothing else in the index. `base` goes with the premiums, and the Bureau of Labor Statistics asks for its notice word by word.
+    expect({ ...index, latest: null }).toEqual({ ...fixedIndex, latest: null })
+    // Months that were over then stay as they were, apart from small corrections.
+    const past = fixedRates.history.percent.slice(0, -1)
+    expect(past.filter((p, k) => !(Math.abs(rates.history.percent[k] - p) < 0.05))).toEqual([])
     const last = monthAt(rates.history.start, rates.history.percent.length - 1)
     expect(rates.latest.weekOf.startsWith(last)).toBe(true)
     // The switch between sources is not a visible jump.

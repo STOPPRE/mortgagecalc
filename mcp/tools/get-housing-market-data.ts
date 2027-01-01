@@ -11,13 +11,15 @@ import { calculator } from '../tool'
 const source = { source: z.string(), source_url: z.string() }
 const { about } = countyData
 const TAX_SOURCES = about.sources.tax as Record<string, string>
+const OFFICIAL_RATES = about.sources.official as Record<string, string>
 const SURVEY = 'https://www.census.gov/programs-surveys/acs'
 
-/** Where a place's tax rate comes from. State records stand in where the survey can't tell what a new buyer pays. */
+/** Where a place's tax rate comes from: mostly the survey. Where it can't tell what a new buyer pays, official rates, or our own rough estimate if none of them fits. */
 function taxSource({ state, taxBasis }: Area) {
-  const records = state !== null && TAX_SOURCES[state]
+  const records = TAX_SOURCES[state ?? '']
   if (records && taxBasis === 'reset') return { source: 'State tax records for new buyers; US Census Bureau survey for current owners', source_url: records }
-  if (records && (taxBasis === 'official' || taxBasis === 'rough')) return { source: 'State tax records', source_url: records }
+  if (records && taxBasis === 'official') return { source: OFFICIAL_RATES[state ?? ''], source_url: records }
+  if (taxBasis === 'rough') return { source: 'Our own rough estimate from the US Census Bureau American Community Survey', source_url: SURVEY }
   return { source: `Our own calculation from the US Census Bureau American Community Survey${state === 'ND' ? ', less the state credit for a primary residence' : ''}`, source_url: SURVEY }
 }
 
@@ -99,7 +101,7 @@ export const getHousingMarketData = calculator({
       data.hoa_monthly_median_usd === null ? '' : `HOA or condo dues, where owners pay them: median ${money(data.hoa_monthly_median_usd)} a month.`,
       `${data.loan_limits.year} loan limits: conforming ${money(area.conforming)}, FHA ${money(area.fha)}.`,
       ...data.notes.map((n) => `Note: ${n}`),
-      `Sources: CFPB, US Census Bureau, Bureau of Labor Statistics (retrieved ${market.insuranceIndexFrom.retrieved}), FHFA, HUD and state tax agencies. Local costs are estimates, not quotes. ${INSURANCE_INDEX.notice} ${RULES.loanLimits.notice}`,
+      `Sources: CFPB, US Census Bureau, Bureau of Labor Statistics (retrieved ${market.insuranceIndexFrom.retrieved}), FHFA, HUD, and state and local tax agencies. Local costs are estimates, not quotes. ${INSURANCE_INDEX.notice} ${RULES.loanLimits.notice}`,
     ]
     return { text, data }
   },

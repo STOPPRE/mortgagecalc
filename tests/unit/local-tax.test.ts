@@ -172,7 +172,7 @@ describe('a city\'s own figures', () => {
     expect(percentAt(wyncote, 470_100)).toBeGreaterThan(percentAt(find('Montgomery County, PA'), 470_100) * 1.3)
     expect(wyncote).toMatchObject({ taxOver: true, medianValue: 470_100 })
     expect(notes(wyncote)).toMatch(/over \$10,000 a year/)
-    // Many owners in Scarsdale's county live in co-ops and get no bill, so it keeps the rate the state publishes for the county.
+    // Many owners in Scarsdale's county live in co-ops and get no bill, so it keeps the rate worked out for the county.
     expect(find('Scarsdale, NY')).toMatchObject({ taxFrom: 'Westchester County', tax: find('Westchester County, NY').tax })
     expect(notes(find('Scarsdale, NY'))).toMatch(/Westchester County/)
   })

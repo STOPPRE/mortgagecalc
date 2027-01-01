@@ -14,8 +14,9 @@ export type TaxBasis =
   | 'untaxed'
   /** The state re-taxes a home at its sale price, so official rates replace the survey for buyers. */
   | 'reset'
-  /** Bills run past the survey's top bracket, so this is the state's own effective rate. */
+  /** Bills run past the survey's top bracket, so this comes from official rates: worked out from the state's by town, or the city's own. */
   | 'official'
+  /** The same, but no official rate fits: our own rough estimate from the survey. */
   | 'rough'
   /** No local figure at all: the state's. */
   | 'state'
@@ -156,7 +157,7 @@ export function areaNotes(area: Area, resident = false): AreaNote[] {
   if (area.taxBasis === 'reset') say('tax', `${RESET[st]} ${owners(area, resident)}`)
   else if (area.taxBasis === 'untaxed') say('tax', 'Most owners here pay little or no property tax. Check the actual bill for the home.')
   else if (area.taxBasis === 'overall') say('tax', 'Many owners here pay no property tax, so this is an average over all homes. A new buyer may pay more.')
-  else if (area.taxBasis === 'official') say('tax', 'Taken from state tax records, because bills here run past what the Census survey can record.')
+  else if (area.taxBasis === 'official') say('tax', 'Taken from official tax rates, because bills here run past what the Census survey can record.')
   else if (area.taxBasis === 'rough') say('tax', 'A rough figure. Rates here differ a lot from one home to the next, so check the actual bill for the home.')
   else if (area.taxBasis === 'state') say('tax', `There is no local figure for ${area.taxFrom ?? 'this county'}, so this is the state average.`)
   else if (READS_LOW.includes(st)) say('tax', 'Long-time owners here often pay less than a new buyer would, so this may read low.')

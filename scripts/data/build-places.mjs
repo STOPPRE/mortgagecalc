@@ -392,6 +392,7 @@ const about = {
   sources: {
     survey: 'U.S. Census Bureau, American Community Survey tables B25003, B25075, B25077, B25082, B25090, B25102, B25103, B25141, B25143. Rates are our own calculation from those tables.',
     tax: { ...Object.fromEntries(Object.entries({ ...official.newBuyer, ...official.credits }).map(([k, v]) => [k, v.source])), ...official.owners.sources },
+    official: official.owners.names,
     conforming: limits.conforming.source, fha: limits.fha.source,
   },
 }

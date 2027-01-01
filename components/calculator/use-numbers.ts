@@ -28,7 +28,12 @@ interface Trip {
   meanwhile?: string
 }
 
-const write = (hash: string) => history.replaceState(null, '', hash ? `#${hash}` : location.pathname + location.search)
+/**
+ * `__NA` is how Next marks its own entries in the browser's history. It repeats a change without that mark a little later, over the address of a link that
+ * was opened in between. Nothing else of what Next keeps in an entry goes along: with it, Next would put an older address back when someone returns from
+ * another site. It only needs that for Back and Forward over its own links (`next/link`), and none lead to this page or away from it.
+ */
+const write = (hash: string) => history.replaceState({ __NA: true }, '', hash ? `#${hash}` : location.pathname + location.search)
 export const hashOf = ({ area, wanted, ...rest }: Numbers) => toHash({ ...rest, areaId: wanted ?? area.id })
 
 /** A buyer's numbers and every way to change them: typing, places, links, Start over and Undo. */
@@ -164,18 +169,24 @@ export function useNumbers(startArea: Area) {
   useLayoutEffect(() => {
     // The boxes answer by themselves from here on. See the script in app/layout.tsx.
     document.documentElement.dataset.awake = ''
-    // On a slow connection the page is shown before this gets to read its link.
-    if (location.hash.includes('=')) openLink(location.hash, !('restoring' in document.documentElement.dataset))
+    // On a slow connection the page is shown before this gets to read its link. One that was opened meanwhile isn't in the address any more, so the script
+    // has noted it down.
+    const { link = location.hash } = document.documentElement.dataset
+    if (link.includes('=')) openLink(link, !('restoring' in document.documentElement.dataset))
     else setReady(true)
     setAwake(true)
-    const follow = (e: HashChangeEvent) => {
-      // The page may have written its own numbers into the address since, so this goes by the link that was opened.
-      const { hash } = new URL(e.newURL)
+    // `popstate` comes at the very moment the address changes. `hashchange` comes later, when the page may already have written its old numbers into the
+    // link's own address. And between two addresses that look the same it doesn't come at all, so Back would do nothing.
+    const { pathname } = location
+    const follow = () => {
+      const { hash } = location
+      // Back to another page of the site is none of ours.
+      if (location.pathname !== pathname) return
       // Nothing after the # is the example. A link to a section of the page isn't a set of numbers.
       if (!hash || hash.includes('=')) openLink(hash)
     }
-    addEventListener('hashchange', follow)
-    return () => removeEventListener('hashchange', follow)
+    addEventListener('popstate', follow)
+    return () => removeEventListener('popstate', follow)
   }, [openLink])
 
   useEffect(() => {

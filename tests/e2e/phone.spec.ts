@@ -266,6 +266,21 @@ test('a tap on the map shows the county first, then its button goes there', asyn
   await expect(page.getByTestId('place')).toHaveValue(name)
 })
 
+test('a second quick tap on the map shows the county there, and doesn’t move', async ({ page }) => {
+  await open(page)
+  const at = await mapBox(page)
+  const county = page.getByTestId('night-map').locator('strong')
+  const [x, y] = [at.x + at.width * 0.64, at.y + at.height * 0.37]
+  await page.touchscreen.tap(x, y)
+  const first = await county.innerText()
+  // Near enough for Chrome to call it the second half of a double tap.
+  await page.touchscreen.tap(x + 12, y)
+  await expect(county).not.toHaveText(first)
+  // A move would need a moment, because it has to load the place first.
+  await page.waitForTimeout(600)
+  await expect(page.getByTestId('place')).toHaveValue('the United States')
+})
+
 test('a tap reads a house on the street, and the reading stays until the next tap elsewhere', async ({ page }) => {
   await open(page)
   const street = page.getByTestId('street')

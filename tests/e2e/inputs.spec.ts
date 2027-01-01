@@ -650,6 +650,27 @@ test.describe('Undo', () => {
     await expectPrice(page, before)
   })
 
+  test('takes back a double click on the map, even when the page moves in between', async ({ page }) => {
+    await open(page, 'income=150000&place=austin-tx')
+    const at = await mapBox(page)
+    const [x, y] = [at.x + at.width * 0.64, at.y + at.height * 0.37]
+    await page.mouse.click(x, y)
+    await expect(page.getByTestId('note')).toContainText('Moved to ')
+    const there = await page.getByTestId('place').inputValue()
+    // A new place can make the text above the map a line longer or shorter.
+    await page.evaluate(() => scrollBy(0, 40))
+    await page.mouse.down({ clickCount: 2 })
+    await page.mouse.up({ clickCount: 2 })
+    await page.waitForTimeout(400)
+    await expect(page.getByTestId('place')).toHaveValue(there)
+    await page.getByTestId('note-action').click()
+    await expect(page.getByTestId('place')).toHaveValue('Austin, TX')
+    // The same spot on the screen is another county by now, or this would prove nothing.
+    await page.mouse.click(x, y)
+    await expect(page.getByTestId('note')).toContainText('Moved to ')
+    await expect(page.getByTestId('place')).not.toHaveValue(there)
+  })
+
   test('stays while someone only types nonsense', async ({ page }) => {
     await open(page)
     await page.getByTestId('move-cash').getByRole('button').click()
@@ -716,9 +737,101 @@ test.describe('a link', () => {
     await expect(page.getByTestId('note')).toHaveCount(0)
   })
 
+  /** Opens a link at the very moment the page has written some numbers into its address. */
+  const linkRightAfter = (page: Page, numbers: string, link: string) => page.evaluate(([numbers, link]) => {
+    const write = history.replaceState
+    history.replaceState = (...what) => {
+      write.apply(history, what)
+      if (!`${what[2]}`.includes(numbers)) return
+      history.replaceState = write
+      location.hash = link
+    }
+  }, [numbers, link])
+  /** Goes back soon after a link's income is on the page, and then forward again. */
+  const backAndForth = async (page: Page, first: string, link: string) => {
+    // Not at once: something late could still write into the link's address. But before the page writes the link's own numbers, which would put that right again.
+    await page.waitForFunction((link) => document.querySelector<HTMLInputElement>('[data-testid=income]')!.value === link && setTimeout(() => history.back(), 100), link)
+    await expect(page.getByTestId('income')).toHaveValue(first)
+    await page.evaluate(() => history.forward())
+    await expect(page.getByTestId('income')).toHaveValue(link)
+    await expect(page.getByTestId('cash')).toHaveValue('$60,000')
+  }
+
+  test('leads back and forth, even when it was followed just before the page wrote its numbers into the address', async ({ page }) => {
+    await open(page, 'income=70000')
+    await type(page, 'cash', '65000')
+    await page.evaluate(() => {
+      setTimeout(() => { location.hash = 'income=80000' })
+      // Too busy for anything until the page's write is due as well. Then the link comes first, and that write is usually next.
+      const end = performance.now() + 600
+      while (performance.now() < end);
+    })
+    await backAndForth(page, '$70,000', '$80,000')
+  })
+
+  test('leads back and forth, even when it was followed just after the page wrote its numbers into the address', async ({ page }) => {
+    await open(page, 'income=70000')
+    await linkRightAfter(page, 'cash=65000', 'income=80000')
+    await type(page, 'cash', '65000')
+    await backAndForth(page, '$70,000', '$80,000')
+  })
+
+  test('leads back and forth, even when it was followed just after the page wrote the numbers of another link', async ({ page }) => {
+    await open(page, 'income=70000')
+    await linkRightAfter(page, 'income=80000', 'income=90000')
+    await page.evaluate(() => { location.hash = 'income=80000' })
+    await backAndForth(page, '$80,000', '$90,000')
+  })
+
+  test('counts even when it was opened while the page was still waking up', async ({ page }) => {
+    await page.addInitScript(() => {
+      const write = history.replaceState
+      // The first write is Next's: the address that the page was opened with. Here a link comes a moment before.
+      history.replaceState = (...what) => {
+        history.replaceState = write
+        location.hash = 'income=90000'
+        write.apply(history, what)
+      }
+    })
+    await open(page, 'income=70000')
+    await expect(page.getByTestId('income')).toHaveValue('$90,000')
+    await expect.poll(() => new URL(page.url()).hash).toBe('#income=90000')
+    await page.evaluate(() => history.back())
+    await expect(page.getByTestId('income')).toHaveValue('$70,000')
+  })
+
   test('to a part of the page leaves the numbers alone', async ({ page }) => {
     await open(page, FIRST)
     await page.evaluate(() => { location.hash = '#sources' })
+    await page.waitForTimeout(300)
+    await expect(page.getByTestId('income')).toHaveValue('$90,000')
+    expect(await restoring(page)).toBe(false)
+  })
+
+  test('has the last number, even when the page comes back from the browser’s memory', async ({ page }) => {
+    await open(page, 'income=70000')
+    await page.waitForTimeout(600)
+    await type(page, 'cash', '65000')
+    await page.evaluate(() => {
+      // No browser keeps a page in its memory in a test, so this only says that it did.
+      setTimeout(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+      // Time stood still meanwhile, so the page's write is overdue.
+      const end = performance.now() + 600
+      while (performance.now() < end);
+    })
+    await page.waitForTimeout(300)
+    expect(inAddress(page).scenario.cash).toBe(65_000)
+  })
+
+  test('to another page leaves the numbers alone, and so do Back and Forward', async ({ page }) => {
+    await open(page, FIRST)
+    const own = new URL(page.url()).pathname
+    // Next changes the address first. This page stays on the screen until the other one is here.
+    await page.evaluate(() => history.pushState(null, '', '/another-page'))
+    for (const [way, path] of [[-1, own], [1, '/another-page']] as const) {
+      await page.evaluate((way) => history.go(way), way)
+      await page.waitForFunction((path) => location.pathname === path, path)
+    }
     await page.waitForTimeout(300)
     await expect(page.getByTestId('income')).toHaveValue('$90,000')
     expect(await restoring(page)).toBe(false)

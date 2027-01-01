@@ -140,6 +140,8 @@ function Lights({ map, scenario, rates, insuranceIndex, fips, states, onPick }: 
             const light = lightAt(e, byMouse ? 14 : 24)
             // A finger can't hover, so the first tap shows the county and its button goes there.
             if (light === null || !byMouse) return setOver(light)
+            // The second half of a double click. The page may have moved since the first, so there could be another county here.
+            if (e.detail > 1) return
             const { fips, name, state } = counties[countyOf[light]]
             onPick(fips, `${name}, ${state}`)
           }}

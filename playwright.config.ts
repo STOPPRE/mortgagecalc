@@ -14,7 +14,7 @@ const safari = process.env.ENGINE === 'webkit'
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  // This Mac is shared, so no more than two browsers at once.
+  // No more than two browsers at once, so that the computer stays usable.
   workers: 2,
   timeout: 30_000,
   expect: { timeout: 7_000 },

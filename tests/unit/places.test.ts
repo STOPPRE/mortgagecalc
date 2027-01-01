@@ -162,7 +162,7 @@ describe('finding a place', () => {
   ])('knows what "%s" means', (text, label) => expect(resolvePlace(text).area?.label).toBe(label))
 
   it.each([
-    ['78704, TX', '78704'], ['Austin, TX 78704', '78704'], ['1600 Barton Springs Rd, Austin, TX 78704-1105', '78704'], ['1600 Barton Springs Rd, Apt 4, Austin, TX', 'austin-tx'],
+    ['78704, TX', '78704'], ['Austin, TX 78704', '78704'], ['1600 Main St, Austin, TX 78704-1234', '78704'], ['1600 Main St, Apt 4, Austin, TX', 'austin-tx'],
     ['12345 Main St, Boise, ID', 'boise-id'], ['12345 Main St, Boise, ID 83702', '83702'], ['PO Box 1088, Austin, TX 78711', 'austin-tx'], ['78704 Texas', '78704'],
   ])('finds the place in "%s"', (text, id) => expect(resolvePlace(text).area?.id).toBe(id))
 

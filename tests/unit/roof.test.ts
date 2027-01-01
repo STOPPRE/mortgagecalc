@@ -292,7 +292,8 @@ describe('the roof chart', () => {
     }
   })
 
-  it('is about as quick in New York City, where closing taxes jump at nine prices', () => {
+  // One unlucky measurement would fail the check on GitHub and stop a deploy, so it may try again. A real slowdown fails every time.
+  it('is about as quick in New York City, where closing taxes jump at nine prices', { retry: 3 }, () => {
     // Each digit typed there froze the page for a second, and on a phone for three. It took more than five times as long as elsewhere.
     const s = buyer({ annualIncome: 171_000, monthlyDebts: 700, cash: 169_000, debtLimitPercent: 50, reserveMonths: 2 })
     // In turn, so that both get the same cores. About 5 after the tests above and 4.3 alone, and from 5.9 to 7.4 with the three slowdowns this was tried with.

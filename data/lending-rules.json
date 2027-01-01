@@ -1,0 +1,862 @@
+{
+  "asOf": "2026-12-27",
+  "conventional": {
+    "maxLtv": 0.95,
+    "maxLtvFirstTimeBuyer": 0.97,
+    "debtRatioManual": 0.36,
+    "debtRatioCompensated": 0.45,
+    "debtRatioCap": 0.5,
+    "minScore": 600,
+    "usualMinScore": 620,
+    "source": "Fannie Mae Selling Guide B2-1.3-01, B3-6-02 and B3-5.1-01. It no longer sets a lowest score for loans its software approves; one large mortgage insurer takes scores from 600 (Arch MI announcement CA 2025-03, from November 16, 2025)",
+    "sourceUrl": "https://selling-guide.fanniemae.com/sel/b3-6-02/debt-income-ratios"
+  },
+  "pmi": {
+    "scoreFloors": [
+      760,
+      740,
+      720,
+      700,
+      680,
+      660,
+      640,
+      620,
+      0
+    ],
+    "ltvCeilings": [
+      0.85,
+      0.9,
+      0.95,
+      0.97
+    ],
+    "debtRatioUpTo45": [
+      [
+        0.08,
+        0.12,
+        0.16,
+        0.19,
+        0.23,
+        0.28,
+        0.33,
+        0.4,
+        0.54
+      ],
+      [
+        0.14,
+        0.23,
+        0.3,
+        0.35,
+        0.43,
+        0.49,
+        0.58,
+        0.69,
+        0.93
+      ],
+      [
+        0.21,
+        0.32,
+        0.41,
+        0.47,
+        0.57,
+        0.64,
+        0.74,
+        0.88,
+        1.16
+      ],
+      [
+        0.29,
+        0.44,
+        0.56,
+        0.67,
+        0.79,
+        0.93,
+        1.09,
+        1.26,
+        1.64
+      ]
+    ],
+    "debtRatioOver45": [
+      [
+        0.12,
+        0.18,
+        0.24,
+        0.29,
+        0.36,
+        0.44,
+        0.52,
+        0.62,
+        0.84
+      ],
+      [
+        0.23,
+        0.37,
+        0.47,
+        0.56,
+        0.69,
+        0.79,
+        0.93,
+        1.11,
+        1.49
+      ],
+      [
+        0.3,
+        0.46,
+        0.6,
+        0.69,
+        0.84,
+        0.94,
+        1.09,
+        1.28,
+        1.71
+      ],
+      [
+        0.38,
+        0.58,
+        0.74,
+        0.88,
+        1.04,
+        1.22,
+        1.43,
+        1.65,
+        2.15
+      ]
+    ],
+    "upTo15Years": 0.73,
+    "unit": "percent of the original loan per year",
+    "source": "Our estimate. The average by down payment and debts comes from federal records of 2025 home loans (HMDA). How much more a lower score costs follows the risk that insurers take on in the federal capital rule for Fannie Mae and Freddie Mac, 12 CFR 1240.33. The level uses the scores that FHFA reports for loans those two bought that year, and how steeply it rises was fitted once with the scores in MGIC’s annual report, not with a price list",
+    "sourceUrl": "https://ffiec.cfpb.gov/data-browser/"
+  },
+  "pricingFees": {
+    "scoreFloors": [
+      780,
+      760,
+      740,
+      720,
+      700,
+      680,
+      660,
+      640,
+      620,
+      0
+    ],
+    "ltvCeilings": [
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      0.97
+    ],
+    "percentOfLoan": [
+      [
+        0,
+        0,
+        0.024,
+        0.166,
+        0.413,
+        0.437,
+        0.314,
+        0.297,
+        0.24
+      ],
+      [
+        0,
+        0,
+        0.13,
+        0.342,
+        0.625,
+        0.651,
+        0.508,
+        0.486,
+        0.411
+      ],
+      [
+        0,
+        0.06,
+        0.236,
+        0.484,
+        0.837,
+        0.896,
+        0.722,
+        0.675,
+        0.581
+      ],
+      [
+        0,
+        0.13,
+        0.342,
+        0.66,
+        1.12,
+        1.203,
+        0.956,
+        0.894,
+        0.763
+      ],
+      [
+        0,
+        0.201,
+        0.448,
+        0.837,
+        1.332,
+        1.417,
+        1.131,
+        1.039,
+        0.922
+      ],
+      [
+        0,
+        0.307,
+        0.59,
+        1.014,
+        1.614,
+        1.723,
+        1.384,
+        1.258,
+        1.093
+      ],
+      [
+        0.024,
+        0.378,
+        0.696,
+        1.226,
+        1.897,
+        2.06,
+        1.579,
+        1.403,
+        1.275
+      ],
+      [
+        0.095,
+        0.484,
+        0.872,
+        1.473,
+        2.25,
+        2.397,
+        1.832,
+        1.607,
+        1.48
+      ],
+      [
+        0.166,
+        0.625,
+        1.049,
+        1.72,
+        2.639,
+        2.795,
+        2.143,
+        1.869,
+        1.696
+      ],
+      [
+        0.307,
+        0.872,
+        1.402,
+        2.215,
+        3.38,
+        3.622,
+        2.766,
+        2.407,
+        2.151
+      ]
+    ],
+    "benchmark": 0.625,
+    "pointsPerRatePercent": 5,
+    "largeLoan": [
+      0.15,
+      0.15,
+      0.19,
+      0.19,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "condo": [
+      0.08,
+      0.08,
+      0.08,
+      0.08,
+      0.15,
+      0.15,
+      0.15,
+      0.15,
+      0.15
+    ],
+    "unit": "percentOfLoan and benchmark: a one-time fee in percent of the loan. largeLoan and condo: points of rate",
+    "source": "Our estimate. The fee follows the risk by score and down payment in the federal capital rule, 12 CFR 1240.33, set to two fees in a report to Congress of June 2023: 0.625% and 2.25%. What large loans and condos add was measured in federal records of 2025 home loans (HMDA), with condos told apart by neighborhood (Census table B25032)",
+    "sourceUrl": "https://www.everycrsreport.com/reports/IN12151.html"
+  },
+  "fha": {
+    "upfront": 0.0175,
+    "minScore": 500,
+    "scoreForLowDown": 580,
+    "maxLtv": 0.965,
+    "maxLtvLowScore": 0.9,
+    "largeLoan": 726200,
+    "guideHousingRatio": 0.31,
+    "guideDebtRatio": 0.43,
+    "debtRatioCap": 0.5,
+    "annual": {
+      "over15Years": {
+        "atOrBelow": [
+          {
+            "maxLtv": 0.9,
+            "rate": 0.005,
+            "months": 132
+          },
+          {
+            "maxLtv": 0.95,
+            "rate": 0.005,
+            "months": null
+          },
+          {
+            "maxLtv": 1,
+            "rate": 0.0055,
+            "months": null
+          }
+        ],
+        "above": [
+          {
+            "maxLtv": 0.9,
+            "rate": 0.007,
+            "months": 132
+          },
+          {
+            "maxLtv": 0.95,
+            "rate": 0.007,
+            "months": null
+          },
+          {
+            "maxLtv": 1,
+            "rate": 0.0075,
+            "months": null
+          }
+        ]
+      },
+      "upTo15Years": {
+        "atOrBelow": [
+          {
+            "maxLtv": 0.9,
+            "rate": 0.0015,
+            "months": 132
+          },
+          {
+            "maxLtv": 1,
+            "rate": 0.004,
+            "months": null
+          }
+        ],
+        "above": [
+          {
+            "maxLtv": 0.78,
+            "rate": 0.0015,
+            "months": 132
+          },
+          {
+            "maxLtv": 0.9,
+            "rate": 0.004,
+            "months": 132
+          },
+          {
+            "maxLtv": 1,
+            "rate": 0.0065,
+            "months": null
+          }
+        ]
+      }
+    },
+    "source": "HUD Handbook 4000.1, Appendix 1.0 and II.A.5. HUD names no highest debt ratio for loans its software approves. For the others, II.A.5.d.viii allows 43%, and up to 50% with compensating factors. The 50% cap is our own assumption",
+    "sourceUrl": "https://www.hud.gov/sites/default/files/Housing/documents/40001-hsgh-Update-18.pdf"
+  },
+  "va": {
+    "fundingFee": {
+      "first": [
+        {
+          "maxLtv": 0.9,
+          "rate": 0.0125
+        },
+        {
+          "maxLtv": 0.95,
+          "rate": 0.015
+        },
+        {
+          "maxLtv": 1,
+          "rate": 0.0215
+        }
+      ],
+      "later": [
+        {
+          "maxLtv": 0.9,
+          "rate": 0.0125
+        },
+        {
+          "maxLtv": 0.95,
+          "rate": 0.015
+        },
+        {
+          "maxLtv": 1,
+          "rate": 0.033
+        }
+      ]
+    },
+    "guideDebtRatio": 0.41,
+    "debtRatioCap": 0.5,
+    "source": "VA funding fee table, effective 2023-04-07; 38 CFR 36.4340. The VA names no highest debt ratio: the 50% cap is our own assumption",
+    "sourceUrl": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/"
+  },
+  "usda": {
+    "upfrontOfTotal": 0.01,
+    "annual": 0.0035,
+    "housingRatio": 0.29,
+    "debtRatio": 0.41,
+    "incomeLimit1to4": 122800,
+    "incomeLimit5to8": 162100,
+    "source": "USDA Rural Development, fiscal 2027 fees; 7 CFR 3555.151",
+    "sourceUrl": "https://content.govdelivery.com/accounts/USDARD/bulletins/42b1054",
+    "termYears": 30
+  },
+  "closing": {
+    "lender": {
+      "conventional": [
+        1480,
+        0.06
+      ],
+      "fha": [
+        1700,
+        0.07
+      ],
+      "va": [
+        690,
+        0.04
+      ],
+      "usda": [
+        1390,
+        0.02
+      ]
+    },
+    "settlement": {
+      "US": [
+        1970,
+        0.32
+      ],
+      "AK": [
+        1600,
+        0.28
+      ],
+      "AL": [
+        1790,
+        0.13
+      ],
+      "AR": [
+        1490,
+        0.17
+      ],
+      "AZ": [
+        2300,
+        0.32
+      ],
+      "CA": [
+        2730,
+        0.29
+      ],
+      "CO": [
+        1870,
+        0.05
+      ],
+      "CT": [
+        2460,
+        0.35
+      ],
+      "DC": [
+        2340,
+        0.38
+      ],
+      "DE": [
+        2380,
+        0.32
+      ],
+      "FL": [
+        1980,
+        0.52
+      ],
+      "GA": [
+        2010,
+        0.33
+      ],
+      "HI": [
+        3220,
+        0.24
+      ],
+      "IA": [
+        1460,
+        0
+      ],
+      "ID": [
+        2030,
+        0.31
+      ],
+      "IL": [
+        2740,
+        0.34
+      ],
+      "IN": [
+        1400,
+        0.12
+      ],
+      "KS": [
+        1680,
+        0.05
+      ],
+      "KY": [
+        1630,
+        0.26
+      ],
+      "LA": [
+        1930,
+        0.34
+      ],
+      "MA": [
+        2120,
+        0.25
+      ],
+      "MD": [
+        2180,
+        0.31
+      ],
+      "ME": [
+        1790,
+        0.2
+      ],
+      "MI": [
+        1780,
+        0.22
+      ],
+      "MN": [
+        1870,
+        0.21
+      ],
+      "MO": [
+        1720,
+        0.15
+      ],
+      "MS": [
+        1790,
+        0.29
+      ],
+      "MT": [
+        2140,
+        0.24
+      ],
+      "NC": [
+        1980,
+        0.15
+      ],
+      "ND": [
+        1530,
+        0.23
+      ],
+      "NE": [
+        1510,
+        0.09
+      ],
+      "NH": [
+        1760,
+        0.22
+      ],
+      "NJ": [
+        2510,
+        0.37
+      ],
+      "NM": [
+        1610,
+        0.28
+      ],
+      "NV": [
+        2020,
+        0.23
+      ],
+      "NY": [
+        2030,
+        0.38
+      ],
+      "OH": [
+        2100,
+        0.2
+      ],
+      "OK": [
+        2260,
+        0.25
+      ],
+      "OR": [
+        2150,
+        0.28
+      ],
+      "PA": [
+        2120,
+        0.54
+      ],
+      "RI": [
+        1980,
+        0.26
+      ],
+      "SC": [
+        2160,
+        0.21
+      ],
+      "SD": [
+        1660,
+        0.1
+      ],
+      "TN": [
+        1970,
+        0.22
+      ],
+      "TX": [
+        2050,
+        0.55
+      ],
+      "UT": [
+        1620,
+        0.21
+      ],
+      "VA": [
+        1830,
+        0.29
+      ],
+      "VT": [
+        2490,
+        0.23
+      ],
+      "WA": [
+        2200,
+        0.2
+      ],
+      "WI": [
+        1750,
+        0.08
+      ],
+      "WV": [
+        1890,
+        0.26
+      ],
+      "WY": [
+        1460,
+        0.21
+      ]
+    },
+    "counties": {
+      "12009": [
+        2380,
+        0.22
+      ],
+      "12086": [
+        2680,
+        0.52
+      ],
+      "17031": [
+        4260,
+        0.12
+      ],
+      "17043": [
+        4280,
+        0.09
+      ],
+      "17063": [
+        3870,
+        0.13
+      ],
+      "17089": [
+        4190,
+        0.05
+      ],
+      "17093": [
+        4600,
+        0
+      ],
+      "17097": [
+        4060,
+        0.12
+      ],
+      "17111": [
+        4140,
+        0.04
+      ],
+      "17197": [
+        4430,
+        0
+      ],
+      "17201": [
+        2490,
+        0
+      ],
+      "36027": [
+        2850,
+        0.19
+      ],
+      "36047": [
+        2580,
+        0.33
+      ],
+      "36059": [
+        3150,
+        0.3
+      ],
+      "36071": [
+        3030,
+        0.23
+      ],
+      "36079": [
+        3620,
+        0.13
+      ],
+      "36081": [
+        2280,
+        0.4
+      ],
+      "36085": [
+        4240,
+        0.2
+      ],
+      "36087": [
+        3290,
+        0.2
+      ],
+      "36091": [
+        2600,
+        0.26
+      ],
+      "36103": [
+        3470,
+        0.23
+      ],
+      "36119": [
+        2520,
+        0.3
+      ],
+      "47157": [
+        2070,
+        0.39
+      ],
+      "06037": [
+        3430,
+        0.29
+      ],
+      "06085": [
+        2110,
+        0.11
+      ],
+      "06073": [
+        3690,
+        0.24
+      ],
+      "06111": [
+        3640,
+        0.25
+      ],
+      "06001": [
+        3240,
+        0.22
+      ],
+      "06059": [
+        3750,
+        0.24
+      ],
+      "06013": [
+        3070,
+        0.23
+      ],
+      "06097": [
+        3290,
+        0.22
+      ],
+      "06071": [
+        3160,
+        0.3
+      ],
+      "06081": [
+        3370,
+        0.18
+      ],
+      "06065": [
+        3060,
+        0.29
+      ],
+      "06075": [
+        3540,
+        0.2
+      ],
+      "06041": [
+        3670,
+        0.17
+      ],
+      "06055": [
+        3410,
+        0.22
+      ]
+    },
+    "elsewhere": {
+      "CA": [
+        2510,
+        0.19
+      ],
+      "FL": [
+        2010,
+        0.51
+      ],
+      "IL": [
+        1590,
+        0.11
+      ],
+      "NY": [
+        2060,
+        0.24
+      ],
+      "TN": [
+        1930,
+        0.22
+      ]
+    },
+    "averageTax": {
+      "deed": 0.119,
+      "loan": 0.121
+    },
+    "prepaidMonths": {
+      "insurance": 12,
+      "escrowInsurance": 2,
+      "escrowTax": 4
+    },
+    "unit": "lender, settlement, counties and elsewhere: dollars for any loan, then percent of the loan. counties: those where the usual fees are far from their state’s, by FIPS code. elsewhere: the rest of those states. averageTax: percent of the price and of the loan, where no place is chosen",
+    "source": "What lenders charge without points, by kind of loan: the middle 96% of 2.7 million home purchases in federal records of 2025 (HMDA). Title, settlement and other services, by state and in some counties: the same of the 1.8 million of them with a conventional loan. Homes above $1.5 million are left out. Title insurance in them is the lender’s policy at its full price. The owner’s is optional and not in there. Taxes and recording fees: closing-taxes.json. Prepaid months are our assumption: a year of insurance, and 2 months of insurance and 4 months of tax for the escrow account",
+    "sourceUrl": "https://ffiec.cfpb.gov/data-browser/"
+  },
+  "jumbo": {
+    "maxLtv": 0.8,
+    "debtRatioCap": 0.43,
+    "minScore": 700,
+    "source": "Typical lender terms, not a published rule: each lender sets its own jumbo standards. 43% matches the general qualified-mortgage convention",
+    "sourceUrl": "https://www.consumerfinance.gov/rules-policy/regulations/1026/43/"
+  },
+  "rateSpread": {
+    "fha": -0.3,
+    "va": -0.3,
+    "usda": -0.3,
+    "jumbo": 0,
+    "unit": "percentage points relative to the conventional benchmark",
+    "source": "FHFA National Mortgage Database, average purchase-loan rates by loan type, last four quarters",
+    "sourceUrl": "https://www.fhfa.gov/data/nmdb"
+  },
+  "loanLimits": {
+    "year": 2027,
+    "baseline": 855400,
+    "baselineAlaskaHawaii": 1283100,
+    "fhaFloor": 556010,
+    "source": "FHFA conforming loan limits and HUD FHA mortgage limits for 2027",
+    "sourceUrl": "https://www.fhfa.gov/data/conforming-loan-limit",
+    "notice": "This product uses FHFA data but is neither endorsed nor certified by FHFA."
+  },
+  "costsHash": "a165d7f698131694d6e923ffcde07a3bd7db1f386e6d1a94788c2ba6f48fbbfc"
+}

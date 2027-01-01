@@ -1,0 +1,45 @@
+/*
+ * Added after app/globals.css for the view inside a chat. Paper, ink and type come from the chat app, so the
+ * view looks at home there. The colors that carry meaning stay ours, and so does everything on real paper.
+ */
+@media screen {
+  :root {
+    --sheet: var(--color-background-primary, #ffffff);
+    --board: var(--color-background-secondary, #edf1f2);
+    --ink: var(--color-text-primary, #14262c);
+    --soft: var(--color-text-secondary, #4a5f67);
+  }
+  :root[data-theme='dark'] {
+    --sheet: var(--color-background-primary, #1b3841);
+    --board: var(--color-background-secondary, #132a31);
+    --ink: var(--color-text-primary, #eaf1f0);
+    --soft: var(--color-text-secondary, #a9c0c4);
+  }
+}
+:root,
+:root[data-theme='dark'] {
+  --line: color-mix(in srgb, var(--ink) 58%, var(--sheet));
+  --rule: color-mix(in srgb, var(--ink) 18%, var(--sheet));
+  --font-text: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --font-price: var(--font-text);
+}
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+.font-price {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.card {
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--border-radius-lg, 0.75rem);
+  background: var(--sheet);
+}
+@media (min-width: 620px) {
+  .card {
+    padding: 1.25rem;
+  }
+}

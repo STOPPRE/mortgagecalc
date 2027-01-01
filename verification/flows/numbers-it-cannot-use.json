@@ -1,0 +1,24 @@
+{
+  "name": "numbers-it-cannot-use",
+  "steps": [
+    { "goto": "/" },
+    { "wait": 600 },
+    { "fill": { "selector": "[data-testid=income]", "value": "$99,999,999,999" } },
+    { "expectVisible": "[data-testid=income-problem]" },
+    { "screenshot": { "name": "too-much-income", "fullPage": false } },
+    { "press": "Tab" },
+    { "expectVisible": "[data-testid=income][value='$110,000']" },
+    { "fill": { "selector": "[data-testid=score]", "value": "9000" } },
+    { "expectText": { "selector": "[data-testid=score-problem]", "text": "850" } },
+    { "press": "Tab" },
+    { "fill": { "selector": "[data-testid=place]", "value": "zzzzqx" } },
+    { "expectVisible": "text=No match for “zzzzqx”. Small towns are not all listed" },
+    { "screenshot": { "name": "no-such-place", "fullPage": false } },
+    { "press": "Escape" },
+    { "expectVisible": "[data-testid=place][value='the United States']" },
+    { "fill": { "selector": "[data-testid=income]", "value": "0" } },
+    { "press": "Tab" },
+    { "expectText": { "selector": "[data-testid=price]", "text": "$" } },
+    { "screenshot": { "name": "no-income", "fullPage": false } }
+  ]
+}

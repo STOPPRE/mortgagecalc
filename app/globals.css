@@ -1,78 +1,194 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* Paper roof: daylight. Paper gets it too, whatever the screen shows. */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    color-scheme: light;
+    --board: #edf1f2;
+    --sheet: #ffffff;
+    --ink: #14262c;
+    --soft: #4a5f67;
+    --line: #72878f;
+    --rule: #cbd5d8;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    /* One colour per deciding rule, everywhere on the page. */
+    --cash: #4c93d3;
+    --income: #e3a008;
+    --limit: #a63d2f;
+    --plain: #a9b6bb;
+    --cash-ink: #1e5f9a;
+    --income-ink: #8a5a00;
+    --limit-ink: #8f3023;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    /* Drawn on top of those colours, so the same in both themes. */
+    --fold: #14262c;
+    --crease: #ffffff;
+    --pin: #ffffff;
+    --on-limit: #ffffff;
+    --tint: #ffffff;
+    --focus: #1e5f9a;
+    --bad: #8f3023;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
-    --radius: 0.5rem;
+    /* Homes with their lights on and off, and a wall with a light behind it. */
+    --lit: #ffd78a;
+    --unlit: #5b7e87;
+    --lamp: #4a4a3a;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+  @media screen {
+    /* Porch lights: dusk. */
+    :root[data-theme='dark'] {
+      color-scheme: dark;
+      --board: #132a31;
+      --sheet: #1b3841;
+      --ink: #eaf1f0;
+      --soft: #a9c0c4;
+      --line: #6f929b;
+      --rule: #34535d;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+      --cash: #4a9ad4;
+      --income: #c98a12;
+      --limit: #d0607a;
+      --plain: #3e5e67;
+      --cash-ink: #8cc3ee;
+      --income-ink: #f0be5a;
+      --limit-ink: #f2a0b2;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+      --fold: #07161b;
+      --crease: #ffffff;
+      --pin: #ffffff;
+      --on-limit: #07161b;
+      --tint: #f3dcae;
+      --focus: #ffd78a;
+      --bad: #f2a0b2;
+    }
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    /* The night section is always dusk. On paper only its map is. */
+    .night { @apply dusk; }
+  }
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+  /* One step darker than the page. */
+  .dusk {
+    color-scheme: dark;
+    color: #eaf1f0;
+    --board: #102228;
+    --sheet: #173038;
+    --ink: #eaf1f0;
+    --soft: #a9c0c4;
+    --line: #5b7e87;
+    --rule: #2b4750;
+    --focus: #ffd78a;
+    --bad: #f2a0b2;
+  }
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1rem;
+  }
+  body {
+    @apply bg-board font-sans text-base text-ink antialiased;
+  }
+  /* A saved link is being read back: don't flash someone else's numbers first. The script in app/layout.tsx ends this if it takes too long. */
+  html[data-restoring] main { visibility: hidden; }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--cash);
+    color: var(--fold);
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
+@layer components {
+  /* A white sheet on the board. */
+  /* On the smallest phones these margins don't grow with the text, or a long price at twice the size runs off the screen. */
+  .sheet { width: min(100% - min(2rem, 10vw), 80rem); margin-inline: auto; padding: min(1.25rem, 6.25vw); }
+  @media (min-width: 640px) { .sheet { width: min(100% - 4rem, 80rem); } }
+
+  /* Something in a sentence that can be changed. */
+  .editable {
+    @apply rounded-none border-b-2 border-cash-ink bg-transparent text-cash-ink;
   }
-  body {
-    @apply bg-background text-foreground;
+  .editable:focus { outline: none; background: color-mix(in srgb, var(--cash) 22%, transparent); box-shadow: 0 0 0 3px var(--focus); }
+
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 border border-ink px-4 font-medium text-ink;
   }
-} 
+
+  /* One box in the title block. The whole box lights up, not just the text in it. */
+  .cell:focus-within { outline: 3px solid var(--focus); outline-offset: -3px; }
+  /* A link or button inside a box shows its own ring. */
+  .cell:has(.link:focus-visible) { outline: none; }
+
+  .link { @apply underline decoration-1 underline-offset-4; }
+
+  /* A finger leaves whatever it tapped looking hovered over, so these are for a mouse only. */
+  @media (hover: hover) and (pointer: fine) {
+    .editable:not(:focus):hover { background: color-mix(in srgb, var(--cash) 16%, transparent); }
+    .button:hover { background: var(--ink); color: var(--sheet); }
+    .cell:hover { background: color-mix(in srgb, var(--cash) 8%, transparent); }
+    .link:hover { text-decoration-thickness: 2px; }
+  }
+}
+
+/* Chart classes are built from data (tone-income-2), so they live outside the layers Tailwind trims. */
+
+/* Planes of the roof. The stroke hides hairline gaps between neighbours. */
+.tone-nothing { fill: var(--board); stroke: none; }
+.tone-cash { fill: var(--cash); stroke: var(--cash); }
+.tone-loanLimit { fill: var(--limit); stroke: var(--limit); }
+.tone-down { fill: var(--plain); stroke: var(--plain); }
+.tone-income-0 { --tone: color-mix(in srgb, var(--income) 58%, var(--tint)); fill: var(--tone); stroke: var(--tone); }
+.tone-income-1 { --tone: color-mix(in srgb, var(--income) 72%, var(--tint)); fill: var(--tone); stroke: var(--tone); }
+.tone-income-2 { --tone: color-mix(in srgb, var(--income) 84%, var(--tint)); fill: var(--tone); stroke: var(--tone); }
+.tone-income-3 { --tone: color-mix(in srgb, var(--income) 94%, var(--tint)); fill: var(--tone); stroke: var(--tone); }
+.tone-income-4 { fill: var(--income); stroke: var(--income); }
+.wash { fill-opacity: 0.45; stroke: none; }
+
+.line-cash { stroke: var(--cash-ink); }
+.line-loanLimit { stroke: var(--limit-ink); }
+.line-down { stroke: var(--soft); }
+.line-nothing { stroke: var(--line); }
+[class*='line-income'] { stroke: var(--income-ink); }
+
+/* Words printed on a plane: a halo in the plane's own colour lifts them off the lines underneath. */
+[class*='label-on-'] { fill: var(--fold); paint-order: stroke; stroke-linejoin: round; }
+.label-on-nothing { fill: var(--ink); stroke: var(--board); }
+.label-on-down { fill: var(--ink); stroke: var(--plain); }
+.label-on-cash { stroke: var(--cash); }
+.label-on-loanLimit { fill: var(--on-limit); stroke: var(--limit); }
+.label-on-income-0 { stroke: color-mix(in srgb, var(--income) 58%, var(--tint)); }
+.label-on-income-1 { stroke: color-mix(in srgb, var(--income) 72%, var(--tint)); }
+.label-on-income-2 { stroke: color-mix(in srgb, var(--income) 84%, var(--tint)); }
+.label-on-income-3 { stroke: color-mix(in srgb, var(--income) 94%, var(--tint)); }
+.label-on-income-4 { stroke: var(--income); }
+
+/*
+ * On paper there is one column from edge to edge, in the light colours above and the type size of a printed page.
+ * useWidth draws the charts for it.
+ */
+@media print {
+  html {
+    font-size: 81.25%;
+    /* Browsers leave backgrounds out to save ink, but here they are the bars and the color keys. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body { background: none; }
+  :root :is(header, main, main > *, .night > *) { width: auto; max-width: none; padding: 0; border: 0; }
+  main > * + * { margin-top: 2.5rem; }
+  .editable { border: 0; color: inherit; }
+
+  /* Nothing here works on paper. What a button would open is open already. */
+  .no-print, button[aria-expanded], button.link, code + button, details:not([open]) { display: none !important; }
+  button[aria-expanded] + .hidden { display: block; }
+
+  /* What belongs together stays on one page where it fits: a drawing, a list, a part with its title. */
+  figure, figure > div, svg, ul, dl > div, tr, section[aria-labelledby], [role='group'] { break-inside: avoid; }
+  h2, h3, figcaption { break-after: avoid; }
+  /* A long table goes on by itself. */
+  figure:has(> details[open]) { break-inside: auto; }
+}

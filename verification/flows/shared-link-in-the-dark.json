@@ -1,0 +1,17 @@
+{
+  "name": "shared-link-in-the-dark",
+  "steps": [
+    { "goto": "/#income=300000&debts=0&cash=400000&place=san-francisco-ca&price=1200000" },
+    { "expectVisible": "[data-testid=place][value='San Francisco, CA']" },
+    { "expectVisible": "[data-testid=income][value='$300,000']" },
+    { "expectVisible": "[data-testid=home-price][value='$1,200,000']" },
+    { "expectText": { "selector": "[data-testid=home-verdict]", "text": "Yes, it fits." } },
+    { "click": "[data-testid=theme]" },
+    { "expectVisible": "html[data-theme=dark]" },
+    { "screenshot": "all-of-it" },
+    { "click": "[data-testid=start-over]" },
+    { "expectVisible": "[data-testid=place][value='the United States']" },
+    { "click": "[data-testid=note-action]" },
+    { "expectVisible": "[data-testid=place][value='San Francisco, CA']" }
+  ]
+}

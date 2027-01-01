@@ -5,6 +5,7 @@ export const CALCULATORS = [
   { id: 'mortgage', name: 'Mortgage', href: '/mortgage', accent: 'blue', ownLayout: true },
   { id: 'growth', name: 'Growth', href: '/growth', accent: 'green', ownLayout: false },
   { id: 'payoff', name: 'Loan payoff', href: '/payoff', accent: 'clay', ownLayout: false },
+  { id: 'early', name: 'Early or late', href: '/early-or-late', accent: 'plum', ownLayout: false },
 ] as const
 
 export type CalculatorId = (typeof CALCULATORS)[number]['id']

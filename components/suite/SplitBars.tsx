@@ -8,6 +8,13 @@ import { usePrinting, useSeen } from './use-motion'
 type Kind = 'put-in' | 'growth' | 'lost'
 export interface BarRow { name: string; segments: { kind: Kind; label: string; value: number }[] }
 
+/** A balance as the money put in and what that earned, or what is left of it and what was lost. */
+export const putInAndGrowth = ({ contributed, finalBalance, growth }: { contributed: number; finalBalance: number; growth: number }): BarRow['segments'] => (growth >= 0
+  ? [{ kind: 'put-in', label: 'Put in', value: contributed }, { kind: 'growth', label: 'Growth', value: growth }]
+  : [{ kind: 'put-in', label: 'What is left', value: finalBalance }, { kind: 'lost', label: 'Lost', value: -growth }])
+export const putInLegend = (anyLoss: boolean): { kind: Kind; label: string }[] =>
+  [{ kind: 'put-in', label: 'Put in' }, { kind: 'growth', label: 'Growth' }, ...(anyLoss ? [{ kind: 'lost' as const, label: 'Lost' }] : [])]
+
 /**
  * The Atelier Signature comparison: bars split into parts on one shared zero-based scale.
  *

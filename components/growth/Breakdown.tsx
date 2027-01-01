@@ -2,7 +2,7 @@ import type { GrowthModel } from '@/engine/growth'
 import { CountedMoney } from '@/components/suite/CountedMoney'
 import { moneyWhole, pct, rateLabel, times } from '@/components/suite/format'
 import { SeriesKey } from '@/components/suite/SeriesKey'
-import { SplitBars, type BarRow } from '@/components/suite/SplitBars'
+import { putInAndGrowth, putInLegend, SplitBars } from '@/components/suite/SplitBars'
 
 /** Final balance, then how it splits into money put in and growth. */
 export function ScenarioFigures({ model }: { model: GrowthModel }) {
@@ -45,19 +45,6 @@ export function ScenarioFigures({ model }: { model: GrowthModel }) {
   )
 }
 
-function segmentsFor(summary: GrowthModel['scenarios'][number]['summary']): BarRow['segments'] {
-  if (summary.growth >= 0) {
-    return [
-      { kind: 'put-in', label: 'Put in', value: summary.contributed },
-      { kind: 'growth', label: 'Growth', value: summary.growth },
-    ]
-  }
-  return [
-    { kind: 'put-in', label: 'What is left', value: summary.finalBalance },
-    { kind: 'lost', label: 'Lost', value: -summary.growth },
-  ]
-}
-
 /** How much of each balance is money put in, and how much is growth. */
 export function Breakdown({ model }: { model: GrowthModel }) {
   const anyLoss = model.scenarios.some((s) => s.summary.growth < 0)
@@ -80,8 +67,8 @@ export function Breakdown({ model }: { model: GrowthModel }) {
       </div>
 
       <SplitBars
-        rows={model.scenarios.map(({ name, summary }) => ({ name, segments: segmentsFor(summary) }))}
-        legend={[{ kind: 'put-in', label: 'Put in' }, { kind: 'growth', label: 'Growth' }, ...(anyLoss ? [{ kind: 'lost' as const, label: 'Lost' }] : [])]}
+        rows={model.scenarios.map(({ name, summary }) => ({ name, segments: putInAndGrowth(summary) }))}
+        legend={putInLegend(anyLoss)}
       />
     </section>
   )

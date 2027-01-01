@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect, open, shownPrice, test } from './support/test'
 
-/** The home page, the growth and loan payoff calculators, and what the calculators share. */
+/** The home page, the growth, loan payoff and early or late calculators, and what the calculators share. */
 
 const awake = (page: Page, box: string) => page.waitForFunction((id) => {
   const el = document.querySelector(id)
@@ -10,6 +10,7 @@ const awake = (page: Page, box: string) => page.waitForFunction((id) => {
 }, box)
 const openGrowth = async (page: Page, hash = '') => { await page.goto(`/growth${hash}`); await awake(page, '#years') }
 const openPayoff = async (page: Page, hash = '') => { await page.goto(`/payoff${hash}`); await awake(page, '#balance') }
+const openStart = async (page: Page, hash = '') => { await page.goto(`/early-or-late${hash}`); await awake(page, '#from') }
 const openHome = async (page: Page) => { await page.goto('/'); await awake(page, '[data-testid=card-growth] input') }
 const SIZES = [320, 390, 768, 1440]
 
@@ -38,6 +39,18 @@ test.describe('the home page', () => {
     await expect(page).toHaveURL(/\/payoff$/)
     await expect(page.locator('#extraMonthly')).toHaveValue('300')
     await expect(page.getByTestId('finding')).toContainText(`${promised} less interest`)
+  })
+  test('has an early or late card that agrees with its page', async ({ page }) => {
+    await openHome(page)
+    const card = page.getByTestId('card-early')
+    await expect(card).toContainText('$55,461 more from starting early, with $36,000 put in against $108,000.')
+    await card.getByRole('slider').fill('30')
+    await expect(card).toContainText('Age 30')
+    await expect(card).toContainText('$118,864 more from starting late')
+    await card.getByRole('link').click()
+    await expect(page).toHaveURL(/\/early-or-late$/)
+    await expect(page.locator('#lateFrom')).toHaveValue('30')
+    await expect(page.getByTestId('finding')).toContainText('Starting late finishes $118,864 ahead.')
   })
   test('has a mortgage card that agrees with the mortgage page', async ({ page }) => {
     await openHome(page)
@@ -198,6 +211,59 @@ test.describe('the loan payoff calculator', () => {
   })
 })
 
+test.describe('the early or late calculator', () => {
+  test('opens with a worked example and answers as you type', async ({ page }) => {
+    await openStart(page)
+    const [finding, figures] = [page.getByTestId('finding'), page.getByTestId('figures')]
+    await expect(finding).toContainText('Starting early finishes $55,461 ahead.')
+    for (const text of ['$421,453', '$36,000', 'Age 25 to 35', '$365,991', '$108,000', 'Age 35 to 65']) await expect(figures).toContainText(text)
+    await expect(page.getByTestId('waiting')).toContainText('$345.46 a month')
+    await page.fill('#lateFrom', '30')
+    await expect(finding).toContainText('after passing Early at age 47')
+    await page.locator('#same').uncheck()
+    await page.fill('#lateMonthly', '100')
+    await expect(finding).toContainText('Starting early finishes')
+    await page.locator('#inflationOn').check()
+    await expect(page.getByTestId('start-chart')).toContainText('Dollars of age 25')
+    await page.fill('#monthly', '0')
+    await page.fill('#lateMonthly', '0')
+    await expect(finding).toContainText('Add an amount')
+    await expect(page.getByTestId('start-chart')).toHaveCount(0)
+  })
+  test('says which age is wrong and keeps the last answer', async ({ page }) => {
+    await openStart(page)
+    await page.fill('#stop', '20')
+    await expect(page.locator('#stop-error')).toHaveText('Enter an age over 25, when Early starts.')
+    await expect(page.locator('.notice')).toContainText('Showing the last valid comparison')
+    await expect(page.getByTestId('figures')).toContainText('$421,453')
+  })
+  test('is read by age, in the chart and in the schedule', async ({ page }) => {
+    await openStart(page)
+    await page.locator('.chart-hit').focus()
+    await page.keyboard.press('Home')
+    await expect(page.locator('.tooltip')).toContainText('Age 25')
+    await page.keyboard.press('PageUp')
+    await page.keyboard.press('PageUp')
+    await expect(page.locator('.tooltip')).toContainText('Age 35')
+    await expect(page.locator('.tooltip')).toContainText('$51,925.44')
+    const last = page.getByTestId('schedule').locator('tbody tr').last()
+    await expect(last).toContainText('65')
+    await expect(last).toContainText('$421,45')
+  })
+  test('remembers the numbers, and a link wins over them', async ({ page }) => {
+    await openStart(page)
+    await page.fill('#end', '70')
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('fincast.early-or-late'))).toContain('e=70')
+    await page.reload()
+    await expect(page.locator('#end')).toHaveValue('70')
+    await page.goto('about:blank')
+    await openStart(page, '#f=20&s=22&l=40&m=50&n=75&same=0')
+    await expect(page.locator('#lateMonthly')).toHaveValue('75')
+    await expect(page.locator('#end')).toHaveValue('65')
+    await expect(page).toHaveURL(/\/early-or-late$/)
+  })
+})
+
 test('one choice of theme holds on every page', async ({ page }) => {
   await openHome(page)
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme)
@@ -210,7 +276,18 @@ test('one choice of theme holds on every page', async ({ page }) => {
   expect(await theme()).toBe('dark')
 })
 
-for (const path of ['/', '/growth', '/payoff']) {
+test('the menu takes one line on the smallest phone, on every page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  for (const path of ['/', '/mortgage', '/early-or-late']) {
+    await page.goto(path)
+    const tops = await page.locator('.suite-nav a').evaluateAll((links) => links.map((a) => Math.round(a.getBoundingClientRect().top)))
+    expect(tops.length).toBe(4)
+    expect(new Set(tops).size, path).toBe(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320)
+  }
+})
+
+for (const path of ['/', '/growth', '/payoff', '/early-or-late']) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} in ${colorScheme} fits every width and can be used by everyone`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })

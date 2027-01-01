@@ -2,7 +2,7 @@
 
 ## Project
 
-- **Name:** FinCast, a suite of financial calculators: a home page, mortgage affordability, investment growth and loan payoff so far
+- **Name:** FinCast, a suite of financial calculators: a home page, mortgage affordability, investment growth, loan payoff and starting early or late so far
 - **Platform:** web (Next.js 16, React 19, Tailwind 3, TypeScript), plus an MCP server and a chat view built from the same code
 - **Backend:** none. The server only reads files in `data/` and two public feeds (CFPB rates, BLS insurance index)
 - **Hosting:** Firebase App Hosting, backend `afford-calc` in the project `financial-calculators-2026`. Only this calculator is in there for
@@ -26,7 +26,7 @@ Never call something done without a real check that passed. Never loosen a test 
 - `engine/`: all the math, in plain TypeScript with no dependencies and no I/O. The page, the chat view, the API and the MCP
   tools all call it. Never work out a price, a payment or a limit anywhere else.
 - `server/`: places (from files) and market data. `createMarket({ now, fetch })` is the seam: tests pass their own clock and fetch.
-- `app/(suite)/`: the home page and every calculator in the shared design. `components/suite/` has the shared parts, `components/growth/`, `components/payoff/` and
+- `app/(suite)/`: the home page and every calculator in the shared design. `components/suite/` has the shared parts, `components/growth/`, `components/payoff/`, `components/start/` and
   `components/home/` the pages. `DESIGN_SYSTEM.md` says how it looks and how to add a calculator. No Tailwind here.
 - `app/(mortgage)/`: the mortgage page at `/mortgage`, in the same design but with its own layout and Tailwind. `app/styles/frame.css` is what it shares with the rest. Links from when it lived at `/` are
   sent on by the script in `app/(suite)/layout.tsx`.

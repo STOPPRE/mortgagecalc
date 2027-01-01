@@ -423,12 +423,6 @@ html[data-restoring] .restorable {
   background: var(--vg-chart);
 }
 
-/* No calculator behind it yet, so it has no plate of its own. */
-.calc-card.coming {
-  background: none;
-  border-style: dashed;
-}
-
 /* ---------- Workspace ---------- */
 
 .workspace {
@@ -493,6 +487,19 @@ html[data-restoring] .restorable {
 .scenario-head .input:focus {
   border-color: var(--vg-control-border);
   background: var(--vg-bg);
+}
+
+.scenario-name {
+  font: 400 24px/1.1 var(--font-editorial);
+  letter-spacing: -0.01em;
+}
+
+/* Two short boxes side by side. An error under one doesn't stretch the other. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
 }
 
 /* ---------- Fields ---------- */

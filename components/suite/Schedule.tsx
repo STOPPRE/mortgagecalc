@@ -14,11 +14,13 @@ function download(filename: string, text: string) {
 }
 
 /** The exact values behind the charts, by year or by month, with a CSV export. */
-export function Schedule({ eyebrow, step, onStep, caption, columns, rows, file, csv }: {
+export function Schedule({ eyebrow, step, onStep, caption, period, columns, rows, file, csv }: {
   eyebrow: string
   step: Step
   onStep: (step: Step) => void
   caption: string
+  /** The first column, if it isn't the year or the month. */
+  period?: string
   /** Without the first one, which is the year or the month. */
   columns: string[]
   rows: (string | number)[][]
@@ -60,7 +62,7 @@ export function Schedule({ eyebrow, step, onStep, caption, columns, rows, file, 
           <caption>{caption}</caption>
           <thead>
             <tr>
-              <th scope="col">{step === 'year' ? 'Year' : 'Month'}</th>
+              <th scope="col">{period ?? (step === 'year' ? 'Year' : 'Month')}</th>
               {columns.map((name, i) => <th scope="col" key={i}>{name}</th>)}
             </tr>
           </thead>

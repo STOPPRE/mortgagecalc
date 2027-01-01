@@ -33,7 +33,7 @@ export interface TimeLine {
  * Motion: one finite reveal when the chart first comes into view, then every change in
  * the inputs tweens the lines and both axes to their new shape. Nothing loops.
  */
-export function TimeChart({ lines, years, maxBalance, title, basis, label, testId }: {
+export function TimeChart({ lines, years, maxBalance, title, basis, label, age, testId }: {
   lines: TimeLine[]
   /** Whole years across. */
   years: number
@@ -42,6 +42,8 @@ export function TimeChart({ lines, years, maxBalance, title, basis, label, testI
   basis: string
   /** What the keyboard reads through, for screen readers. */
   label: string
+  /** Someone's age at the left edge. Then the years are ages. */
+  age?: number
   testId: string
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
@@ -90,7 +92,7 @@ export function TimeChart({ lines, years, maxBalance, title, basis, label, testI
 
   // Inspection reads exact values from the model, not from the tweened drawing.
   // A short loan is read month by month.
-  const step = years <= 3 ? 1 : 12
+  const step = years <= 3 && age === undefined ? 1 : 12
   const end = (years * 12) / step
   const place = inspected === null ? null : clamp(inspected, 0, end)
   const month = (place ?? end) * step
@@ -103,7 +105,8 @@ export function TimeChart({ lines, years, maxBalance, title, basis, label, testI
   // legend become the readout instead. Their size does not change, so nothing shifts.
   const compact = width < 520
   const readout = compact && at !== null
-  const placeLabel = place === 0 ? 'Now' : `${step === 1 ? 'Month' : 'Year'} ${place}`
+  const name = (n: number) => (age !== undefined ? `Age ${age + n}` : `${step === 1 ? 'Month' : 'Year'} ${n}`)
+  const placeLabel = place === null ? '' : place === 0 && age === undefined ? 'Now' : name(place)
   const difference = at && at.a !== null ? money(Math.abs(at.b - at.a)) : null
 
   const placeFromPointer = (event: PointerEvent) => {
@@ -131,8 +134,7 @@ export function TimeChart({ lines, years, maxBalance, title, basis, label, testI
     }
   }
 
-  const unit = step === 1 ? 'Month' : 'Year'
-  const valueText = at === null ? `${unit} ${end}` : `${unit} ${place}: ${lines.map((line) => `${line.name} ${money(balanceAt(line))}`).join(', ')}`
+  const valueText = place === null ? name(end) : `${name(place)}: ${lines.map((line) => `${line.name} ${money(balanceAt(line))}`).join(', ')}`
   const seriesOf = (line: TimeLine) => (line === b ? 1 : 0)
 
   return (
@@ -194,7 +196,7 @@ export function TimeChart({ lines, years, maxBalance, title, basis, label, testI
             {xTicks.map((tick) =>
               tick > shown.years + 0.01 ? null : (
                 <text key={tick} x={xOfYear(tick)} y={baseline + 22} textAnchor="middle">
-                  {tick === 0 ? 'Now' : tick === years ? `Yr ${tick}` : tick}
+                  {age !== undefined ? (tick === 0 ? `Age ${age}` : age + tick) : tick === 0 ? 'Now' : tick === years ? `Yr ${tick}` : tick}
                 </text>
               ),
             )}

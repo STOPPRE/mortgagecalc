@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   // Chat apps need the full address of the preview picture.
   metadataBase: new URL(SITE),
   title: 'FinCast: calculators for big money decisions',
-  description: 'Calculators for the money decisions that take years to play out: the home you can afford, what your savings could grow to, and when a loan is paid off.',
+  description: 'Calculators for the money decisions that take years to play out: the home you can afford, what your savings could grow to, when a loan is paid off, and what starting early is worth.',
   openGraph: { type: 'website', siteName: 'FinCast' },
   twitter: { card: 'summary_large_image' },
 }

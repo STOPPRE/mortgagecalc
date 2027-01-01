@@ -3,7 +3,7 @@
 The suite is styled with **VeraGood Atelier 0.5.0**. This file records what it takes
 from Atelier, how it applies the chart and motion rules, and where it departs from them.
 
-Every page uses it. The home page and the growth and loan payoff calculators are written in plain CSS (`app/styles/suite.css`). The
+Every page uses it. The home page and every other calculator are written in plain CSS (`app/styles/suite.css`). The
 mortgage calculator keeps Tailwind (`app/globals.css`) and a layout of its own, because the chat view is built from
 the same parts. Both load `app/styles/frame.css`, so the masthead, the buttons and the accents are the same files.
 
@@ -27,7 +27,7 @@ written out in `app/globals.css` for the chat view and the night section.
 | blue | Mortgage | `#305d78`, 6.3 and 5.8 | `#a4c9e1`, 9.9 and 8.7 | Atelier info |
 | green | Growth | `#326347`, 6.2 and 5.7 | `#a2cfb0`, 10.0 and 8.8 | Atelier success |
 | clay | Loan payoff | `#8f4f2d`, 5.7 and 5.2 | `#e3ab8b`, 8.6 and 7.6 | Ours, after the brand's terracotta |
-| plum | Start early or late, to come | `#7d4a5a`, 6.3 and 5.7 | `#dcb0bd`, 9.1 and 8.0 | Ours, after the brand's dusty rose |
+| plum | Start early or late | `#7d4a5a`, 6.3 and 5.7 | `#dcb0bd`, 9.1 and 8.0 | Ours, after the brand's dusty rose |
 
 The numbers are contrast ratios. Small text needs 4.5. Brick (Atelier error) is for errors, losses and limits, never an
 accent. Amber (Atelier warning) is too close to gold to be one. Slate is for chart lines only: it is too faint for text.
@@ -66,7 +66,7 @@ finding sits beside the plot.
 
 - **Balance by year.** Scenario 2 is the accent line with the reflection rotated into a vertical fill beneath it (48% opacity). Scenario 1 is the slate comparison, dashed, with a surface-colored casing so it stays legible where it crosses the fill. The y-axis starts at zero.
 - **Put in and growth.** The Signature horizontal comparison. Money put in is flat slate; growth is the accent's reflection along the bar's length (stops at 0, 55 and 100%). Both bars share one zero-based scale, with a 2px surface gap between segments. A loss is drawn as a hatched outline in the error color and labeled "Lost".
-- **Still owed.** The same chart for a loan: as agreed is the slate line, paying extra the accent. Each line stops in the month its loan is gone. Three years or less is read month by month.
+- **Still owed.** The same chart for a loan: as agreed is the slate line, paying extra the accent. Each line stops in the month its loan is gone. Three years or less is read month by month. With someone's `age` at the left edge, the years are ages.
 - **Paid each year.** Columns on a zero base: the loan in flat slate, interest in flat accent on top.
 - **Identity is never color alone.** Each scenario has a line style (dashed or solid) as well as a color, a legend with values, and the schedule table as the data table.
 - **Inspection.** Pointer: a crosshair with a tooltip listing both values and the difference. Keyboard: the chart is one tab stop; arrow keys move a year, Page Up and Page Down move five, Home and End jump to the ends, and each position is announced. On narrow screens the caption and legend become the readout instead of a floating tooltip, so nothing covers the lines.

@@ -116,7 +116,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 0 16px;
   border-bottom: 1px solid var(--vg-line);
 }
 
@@ -124,6 +125,20 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 24px;
+}
+
+/* All of them on one line, on the smallest phones too. */
+@media (max-width: 379px) {
+  .suite-nav {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    gap: 0 8px;
+    white-space: nowrap;
+  }
+
+  .suite-nav a {
+    letter-spacing: -0.01em;
+  }
 }
 
 .suite-nav a {

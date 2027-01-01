@@ -7,6 +7,8 @@ import { cloneState, DEFAULT_STATE, validate } from '@/components/growth/inputs'
 import { encodeState } from '@/components/growth/share'
 import { DEFAULT_STATE as LOAN, encodeState as loanLink, validate as checkLoan } from '@/components/payoff/inputs'
 import { comparePayoff, spell, type PayoffInput } from '@/engine/payoff'
+import { DEFAULT_STATE as SAVERS, encodeState as saversLink, validate as checkSavers } from '@/components/start/inputs'
+import { compareStart, type StartInput } from '@/engine/start'
 import { accentOf, type CalculatorId } from '@/components/suite/calculators'
 import { moneyWhole } from '@/components/suite/format'
 import { lerpNumber, DURATION } from '@/components/suite/motion'
@@ -23,10 +25,11 @@ function Card({ id, kind, title, text, result, note, chart, slider, link }: {
   result: ReactNode
   note: string
   chart: ReactNode
-  slider: { label: string; min: number; max: number; step: number; value: number; onChange: (value: number) => void }
+  slider: { label: string; min: number; max: number; step: number; value: number; onChange: (value: number) => void; format?: (value: number) => string }
   link: ReactNode
 }) {
   const box = useId()
+  const said = (slider.format ?? moneyWhole)(slider.value)
   return (
     <article className="calc-card" data-accent={accentOf(id)} data-testid={`card-${id}`}>
       <p className="plate-caption"><span>{kind}</span></p>
@@ -37,10 +40,10 @@ function Card({ id, kind, title, text, result, note, chart, slider, link }: {
         <p className="calc-card-result" aria-live="polite">{result}</p>
         <div className="calc-card-slider">
           <label htmlFor={box}>{slider.label}</label>
-          <output htmlFor={box}>{moneyWhole(slider.value)}</output>
+          <output htmlFor={box}>{said}</output>
           <input
             id={box} className="slider" type="range" min={slider.min} max={slider.max} step={slider.step} value={slider.value}
-            aria-valuetext={moneyWhole(slider.value)} onChange={(e) => slider.onChange(Number(e.target.value))}
+            aria-valuetext={said} onChange={(e) => slider.onChange(Number(e.target.value))}
           />
         </div>
         <p className="field-help">{note}</p>
@@ -115,6 +118,27 @@ export function PayoffCard() {
       slider={{ label: 'Extra every month', min: 0, max: 500, step: 25, value: extra, onChange: setExtra }}
       note={`Example: ${moneyWhole(input.balance)} at ${input.ratePct}%, with ${spell(agreed.months)} left.`}
       link={<Link className="button primary" href={`/payoff#${loanLink(state)}`}>Open the loan calculator</Link>}
+    />
+  )
+}
+
+export function StartCard() {
+  const [lateFrom, setLateFrom] = useState(35)
+  const state = { ...SAVERS, lateFrom: String(lateFrom) }
+  const input = checkSavers(state).values as StartInput
+  const model = compareStart(input)
+  const { early, late, leader, gap } = model
+  const max = useTween(niceScale(model.maxBalance).max, lerpNumber, DURATION.transition)
+  return (
+    <Card
+      id="early" kind="Early or late"
+      title={<>Start early, <em>or start late.</em></>}
+      text="Someone who invests for ten years and stops, against someone who starts later and keeps going."
+      chart={<MiniChart lines={[{ values: resample(early.points, 'balance', 48), tone: 'gold' }, { values: resample(late.points, 'balance', 48), tone: 'slate' }]} max={max} />}
+      result={<><strong>{moneyWhole(gap)}</strong> more from starting {leader === 'late' ? 'late' : 'early'}, with {moneyWhole(early.summary.contributed)} put in against {moneyWhole(late.summary.contributed)}.</>}
+      slider={{ label: 'The late one starts at', min: 26, max: 55, step: 1, value: lateFrom, onChange: setLateFrom, format: (age) => `Age ${age}` }}
+      note={`Example: ${moneyWhole(early.monthly)} a month at ${input.ratePct}%. The early one invests from ${early.from} to ${early.to}. Compared at ${input.end}.`}
+      link={<Link className="button primary" href={`/early-or-late#${saversLink(state)}`}>Open the early or late calculator</Link>}
     />
   )
 }

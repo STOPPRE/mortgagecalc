@@ -35,8 +35,8 @@ export interface GrowthInput {
   scenarios: [Plan & { name: string }, Plan & { name: string }]
 }
 
-/** One point per month, month 0 first. */
-export function project({ start, monthly, ratePct, years, inflationPct = 0 }: Plan & { years: number; inflationPct?: number }): GrowthPoint[] {
+/** One point per month, month 0 first. `during` limits the contributions to some of the years, such as 0 to 10. */
+export function project({ start, monthly, ratePct, years, inflationPct = 0, during = [0, years] }: Plan & { years: number; inflationPct?: number; during?: [from: number, to: number] }): GrowthPoint[] {
   const months = Math.round(years * 12)
   const monthlyRate = ratePct / 100 / 12
   const inflation = inflationPct / 100
@@ -47,9 +47,10 @@ export function project({ start, monthly, ratePct, years, inflationPct = 0 }: Pl
   const points: GrowthPoint[] = [{ month: 0, balance: start, contributed: start }]
 
   for (let month = 1; month <= months; month += 1) {
-    balance = balance * (1 + monthlyRate) + monthly
+    const paid = month > during[0] * 12 && month <= during[1] * 12 ? monthly : 0
+    balance = balance * (1 + monthlyRate) + paid
     const d = deflator(month)
-    contributed += monthly / d
+    contributed += paid / d
     points.push({ month, balance: balance / d, contributed })
   }
   return points

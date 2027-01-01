@@ -120,6 +120,8 @@ test.describe('places', () => {
     await open(page)
     const box = page.getByTestId('place')
     await type(page, 'place', '78704')
+    // Until this list is here, the one for less of the text stays up, and a click takes what it shows.
+    await expect(page.getByTestId('place-option').first()).toContainText('78704, TX')
     await page.getByTestId('place-option').first().click()
     await expect(box).toHaveValue('78704, TX')
     await expect(page.getByTestId('area-notes')).toBeVisible()

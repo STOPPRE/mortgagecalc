@@ -42,7 +42,7 @@ export interface Area extends TaxedPlace {
   taxBasis: TaxBasis
   /** Whose rate `tax` is, when not the place's own: its county's, or for some ZIP codes in Maryland and Michigan the city's. */
   taxFrom?: string
-  /** The survey stops counting at $10,000 a year: `tax` is the lowest rate that fits the bills here. */
+  /** The survey stops counting at $10,000 a year: `tax` is the lowest rate that fits the bills here, or in `taxFrom`. */
   taxOver?: true
   /** The lowest and highest percent in a town where homes pay different rates. Maryland and Michigan only. */
   taxRange?: [lowest: number, highest: number]
@@ -118,8 +118,12 @@ function owners(area: Area, resident: boolean): string {
   return `The typical current owner ${area.ownerTaxFrom ? `in ${inWords(area.ownerTaxFrom)}` : 'here'} pays ${percent(area.ownerTaxPercent)} of value${more ? ', but a new buyer pays more' : ''}.`
 }
 
+/** Why a rate with `taxOver` is only the lowest that fits. The bill is the survey's: where home values have come down since, this rate makes less than $10,000 today. */
+export const leastTax = ({ label, tax, taxFrom }: Area) =>
+  `In the Census survey, the typical property tax bill in ${taxFrom ?? `${label},`} was over $10,000 a year. That is as far as the survey counts, so the typical rate is at least ${percent(tax[0][0])}.`
+
 /** Whose tax rate this is, when it is not the place's own, and what may be missing from it. */
-function whoseTax({ label, county, fips, state, taxFrom, taxRange }: Area): string {
+function whoseTax({ label, county, fips, state, taxFrom, taxOver, taxRange }: Area): string {
   const here = label.split(',')[0]
   const range = taxRange ? ` Homes in ${taxFrom ?? here} pay from ${percent(taxRange[0])} to ${percent(taxRange[1])}, depending on the ${state === 'MD' ? 'county' : 'school district'}.` : ''
   if (taxFrom && taxFrom !== county) return `This is the tax rate in ${taxFrom}, where nearly all of ${here} is.${range}`
@@ -128,7 +132,7 @@ function whoseTax({ label, county, fips, state, taxFrom, taxRange }: Area): stri
     return state === 'MD' ? `This is ${taxFrom ? `${taxFrom}’s` : fips ? 'the county’s' : 'the average county'} rate for homes outside any town or city. Inside one, its own tax comes on top and the bill can be ${missing}`
       : `This is the average for ${taxFrom ?? (fips ? here : 'the state')}. Each city and township sets its own rate, and in some the bill is ${missing}`
   }
-  return taxFrom ? `This is the average tax rate in ${taxFrom}. The rate in ${here} may differ.` : range.trim()
+  return taxFrom ? `${taxOver ? '' : `This is the average tax rate in ${taxFrom}. `}The rate in ${here} may differ.` : range.trim()
 }
 
 /** Florida's exemption depends on where the buyer lived when 2026 ended: CS/HJR 1F, approved by voters in November 2026. */
@@ -164,9 +168,9 @@ export function areaNotes(area: Area, resident = false): AreaNote[] {
   else if (st === 'ND') say('tax', 'Includes the $1,600 primary residence credit, which you apply for every year by April 1.')
   else if (st === 'TX') say('tax', 'Texas raised its school-tax homestead exemption to $140,000 after most of this survey, so this may read a little high.')
 
-  if (area.taxOver) say('tax', 'The typical bill here is over $10,000 a year, which is as far as the survey counts, so the real rate may be higher than this.')
   const whose = whoseTax(area)
-  if (whose && area.taxBasis !== 'state') say('tax', whose)
+  if (area.taxOver) say('tax', `${leastTax(area)} ${whose}`.trim())
+  else if (whose && area.taxBasis !== 'state') say('tax', whose)
 
   if (COSTLY_COAST.includes(area.fips ?? '')) say('insurance', 'Real premiums on this coast often run 15% to 40% above this estimate. Get a quote early.')
   if (TEXAS_WIND.includes(area.fips ?? '')) say('insurance', 'Homes near the Texas coast often need a separate windstorm policy, which this does not include.')

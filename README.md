@@ -49,7 +49,7 @@ mortgage insurance, closing costs and loan limits, so its prices are higher.
 |---|---|
 | Mortgage rates | CFPB Average Prime Offer Rate, weekly. The server looks it up and keeps a saved copy as a fallback |
 | Past rates | FHFA's monthly survey through 2016, the CFPB rate since |
-| Property tax | Our own calculation from the Census Bureau's American Community Survey. State tax records in seven states where taxes reset at a sale, with each town's own rate in Maryland and Michigan. In other counties where the typical bill is over the $10,000 a year the survey counts to, the county's rate is our own calculation from the state's rates by town in New Jersey and New York, the city's own in Falls Church, Virginia, and our own rough estimate from the survey in Manhattan and Suffolk County, New York |
+| Property tax | Our own calculation from the Census Bureau's American Community Survey. State tax records in seven states where taxes reset at a sale, with each town's own rate in Maryland and Michigan. In other counties where the typical bill is over the $10,000 a year the survey counts to, the county's rate is our own calculation from the state's rates by town in New Jersey and New York, the city's own in Falls Church, Virginia, our own rough estimate from the survey in Suffolk County, New York, and in Manhattan the lowest rate that fits such a bill |
 | Home insurance | County premiums from the same survey, moved to the latest month with a Bureau of Labor Statistics price index |
 | Home values | The same survey, brought to 2025 with its newest one-year edition |
 | Loan limits and rules | FHFA, HUD, Fannie Mae, VA and USDA |

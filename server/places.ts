@@ -18,6 +18,8 @@ export const SURVEY_YEARS = countyData.about.vintage.survey
 const zips = zipRows as unknown as Record<string, Zip>
 /** The survey's way of saying more than $2,000,000, and more than $10,000 a year. */
 const [TOP_VALUE, TOP_TAX] = [2_000_001, 10_001]
+/** Its typical bill is over $10,000 as well, and no official rate fits. So its rate, typed into `official-tax.json`, is only the lowest that fits. */
+const MANHATTAN = '36061'
 
 /** Towns that tax buyers at their own rate, by Census number, and their names by county, the largest first. */
 const closingTaxes = new Map<string, ClosingTax & { name: string }>()
@@ -32,7 +34,7 @@ function areaFrom(row: Row, id: string, label: string, county: string | null = n
   const [code, , state, medianValue, valueIndex, ownerTaxPercent, taxBasis, tax, premium, premiumValue, conforming, fha, dues, values, residentTax] = row
   return {
     id, label, county, fips: byFips.has(code) ? code : null, state, medianValue, valueIndex, ownerTaxPercent, taxBasis, tax,
-    ...(residentTax ? { residentTax } : {}), premium, premiumValue, conforming, fha, dues, values, others: [],
+    ...(code === MANHATTAN ? { taxOver: true as const } : {}), ...(residentTax ? { residentTax } : {}), premium, premiumValue, conforming, fha, dues, values, others: [],
     ...(county === null && closingTowns.has(code) ? { closingTowns: closingTowns.get(code) } : {}),
   }
 }
@@ -53,6 +55,8 @@ function withOwn(area: Area, value: number | null = null, ownerTax: number | nul
   if (rate === null || (ownerTax === TOP_TAX && rate <= area.ownerTaxPercent)) Object.assign(out, { ownerTaxFrom: from, taxFrom: from })
   else {
     out.ownerTaxPercent = rate
+    // The county's may be a minimum where this one isn't.
+    delete out.taxOver
     // Where the state re-taxes a home at sale, the survey only describes current owners.
     if (area.taxBasis === 'reset') out.taxFrom = from
     else {

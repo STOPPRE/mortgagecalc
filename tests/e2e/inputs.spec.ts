@@ -1416,11 +1416,21 @@ test('every estimate says whose it is', async ({ page, request }) => {
   const noteOf = (id: string) => page.getByTestId(id).locator('xpath=ancestor::*[contains(@class, "cell")]')
   await expect(noteOf('tax')).toContainText('US average')
   await expect(noteOf('insurance')).toContainText('US average')
-  // One ZIP code with a tax rate of its own, one that borrows its county's, a city, a county and a state.
-  for (const id of ['60657', '78704', 'austin-tx', 'travis-county-tx', 'tx']) {
+  // One ZIP code with a tax rate of its own, one that borrows its county's, a city, a county and a state. In Manhattan the rate is only a minimum.
+  for (const id of ['60657', '78704', 'austin-tx', 'travis-county-tx', 'tx', 'manhattan-ny', '10021']) {
     const { area } = await (await request.get(`/api/places/${id}`)).json() as { area: Area }
     await open(page, `place=${id}`)
     await expect(noteOf('tax'), id).toContainText(`Estimate for ${area.taxFrom ?? area.label}`)
     await expect(noteOf('insurance'), id).toContainText(`Estimate for ${area.county ?? area.label}`)
+    await expect(page.getByText(': at least this'), id).toHaveCount(area.taxOver ? 1 : 0)
   }
+  // A tax someone types is theirs, and nothing about it is a minimum.
+  const notes = page.getByTestId('area-notes')
+  await expect(notes).toContainText('at least 0.92%')
+  await type(page, 'tax', '1.2')
+  await expect(noteOf('tax')).toContainText('Yours. Use the estimate')
+  await expect(notes).not.toContainText('at least')
+  await noteOf('tax').getByRole('button').click()
+  await expect(noteOf('tax')).toContainText('Estimate for New York County: at least this')
+  await expect(notes).toContainText('at least 0.92%')
 })

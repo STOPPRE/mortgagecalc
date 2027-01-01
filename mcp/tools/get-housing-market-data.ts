@@ -44,7 +44,7 @@ export const getHousingMarketData = calculator({
       new_buyer_percent: z.number().describe('Yearly, as a percent of the price of a typical home'),
       new_buyer_annual_usd: z.number().describe('Yearly bill on a typical home'),
       rate_is_for: z.string().describe('The county or town the rate belongs to').nullable().describe('null = this place itself. Otherwise it has no reliable rate of its own'),
-      rate_is_a_minimum: z.boolean().describe('True where the typical bill is over $10,000 a year, which is as far as the survey counts'),
+      rate_is_a_minimum: z.boolean().describe('True where the rate is only the lowest that fits the Census survey, which counts bills up to $10,000 a year. Where rate_is_for is null, new_buyer_annual_usd and current_owner_percent are minimums too. Where it names a county, the rate here can be lower'),
       rate_range_percent: z.object({ lowest: percent, highest: percent }).nullable().describe('Set for a town in Maryland or Michigan where homes pay different rates'),
       current_owner_percent: z.number().describe('What the typical owner pays now'),
       current_owner_percent_is_for: z.string().describe('The county it belongs to').nullable().describe('null = this place itself'), survey_years: z.string(), ...source,
@@ -96,7 +96,7 @@ export const getHousingMarketData = calculator({
       `Average mortgage rates, week of ${r.week_of} (${r.source}): 30-year ${r.term_30_years_percent}%, 20-year ${r.term_20_years_percent}%, 15-year ${r.term_15_years_percent}%, 10-year ${r.term_10_years_percent}%.${past.length ? ` The 30-year average was ${past.join(' and ')}.` : ''}`,
       typical === null ? `No home value is published for ${placeName(area)}. Costs below are for ${aSum(money(worth))} home.`
         : `Typical home value in ${inWords(area.valueFrom ?? area.label)}: ${area.valueOver ? 'more than ' : ''}${money(worth)}.${area.valueFrom ? ` There is no reliable figure for ${placeName(area)} alone.` : ''}`,
-      `Property tax for a new buyer${area.taxFrom ? ` in ${inWords(area.taxFrom)}` : ''}: ${area.taxOver ? 'at least ' : ''}${data.property_tax.new_buyer_percent}% a year (${money(tax)}). The typical current owner${area.ownerTaxFrom ? ` in ${inWords(area.ownerTaxFrom)}` : ''} pays ${data.property_tax.current_owner_percent}%.`,
+      `Property tax for a new buyer${area.taxFrom ? ` in ${inWords(area.taxFrom)}` : ''}: ${area.taxOver ? 'at least ' : ''}${data.property_tax.new_buyer_percent}% a year (${money(tax)} at that value). The typical current owner${area.ownerTaxFrom ? ` in ${inWords(area.ownerTaxFrom)}` : ''} pays ${area.taxOver ? 'at least ' : ''}${data.property_tax.current_owner_percent}%.`,
       `Home insurance per year: house ${money(data.home_insurance.house_annual_usd)}, townhouse ${money(data.home_insurance.townhouse_annual_usd)}, condo ${money(data.home_insurance.condo_annual_usd)}.`,
       data.hoa_monthly_median_usd === null ? '' : `HOA or condo dues, where owners pay them: median ${money(data.hoa_monthly_median_usd)} a month.`,
       `${data.loan_limits.year} loan limits: conforming ${money(area.conforming)}, FHA ${money(area.fha)}.`,

@@ -922,7 +922,7 @@ describe('get_housing_market_data', () => {
 
   it('says whose figures a place borrows, and when they are only a minimum', async () => {
     const seen = new Set<string>()
-    for (const location of ['Austin, TX', '48235', 'Beverly Hills, CA', 'Cudahy, CA', 'Oak Park, IL', 'Wyncote, PA', 'Warren, MI']) {
+    for (const location of ['Austin, TX', '48235', 'Beverly Hills, CA', 'Cudahy, CA', 'Oak Park, IL', 'Wyncote, PA', 'Warren, MI', 'Manhattan, NY', '10021', '10019', 'Suffolk County, NY']) {
       const area = getArea(/^\d/.test(location) ? location : location.toLowerCase().replace(/[^a-z]+/g, '-'))!
       const { data, text } = await ok('get_housing_market_data', { location })
       expect(data.location, location).toMatchObject({ name: area.label, typical_home_value_is_for: area.valueFrom ?? null, typical_home_value_is_a_minimum: area.valueOver ?? false })
@@ -932,10 +932,39 @@ describe('get_housing_market_data', () => {
       if (range) expect(range.lowest <= data.property_tax.new_buyer_percent && data.property_tax.new_buyer_percent <= range.highest, location).toBe(true)
       for (const name of [area.valueFrom, area.taxFrom, area.ownerTaxFrom]) if (name) expect(text, location).toContain(name)
       expect(text.includes('at least')).toBe(area.taxOver === true)
+      if (area.taxOver) expect(text, location).toContain(`so the typical rate is at least ${area.tax[0][0].toFixed(2)}%.`)
+      const assumed = (await ok('estimate_affordability', { annual_income_usd: 600_000, cash_available_usd: 400_000, location })).data.assumptions.find((a: any) => a.field === 'property_tax_percent')
+      expect(assumed.source.includes('the lowest rate that fits'), location).toBe(area.taxOver === true)
       for (const [field, value] of Object.entries(area)) if (value !== undefined && /From$|Over$|Range$/.test(field)) seen.add(field)
     }
     // Every kind came up at least once.
     expect([...seen].sort()).toEqual(['ownerTaxFrom', 'taxFrom', 'taxOver', 'taxRange', 'valueFrom', 'valueOver'])
+  })
+
+  it('says "at least" wherever Manhattan\'s tax rate comes up', async () => {
+    const LEAST = /^In the Census survey, the typical property tax bill in (Manhattan|New York County), NY, was over \$10,000 a year\. .+ so the typical rate is at least 0\.92%\.$/
+    const least = (r: any) => r.data.notes.filter((n: string) => LEAST.test(n)).length
+    const rich = { annual_income_usd: 600_000, cash_available_usd: 400_000 }
+    const home = { ...rich, location: 'Manhattan, NY' }
+    const market = await ok('get_housing_market_data', { location: 'Manhattan, NY' })
+    expect(market.data.property_tax).toMatchObject({ new_buyer_percent: 0.92, current_owner_percent: 0.92, rate_is_a_minimum: true })
+    expect(market.text).toMatch(/Property tax for a new buyer: at least 0\.92% a year \(\$[\d,]+ at that value\)\. The typical current owner pays at least 0\.92%\./)
+    const places = (o: object) => ok('find_affordable_places', { ...rich, states: ['NY'], ...o })
+    const found = await places({})
+    expect(found.text.split('\n').filter((line: string) => / Property tax at least 0\.92%\.$/.test(line))).toEqual([expect.stringMatching(/^\d+\. New York County, NY: /)])
+    for (const r of [market, await ok('estimate_affordability', home), await ok('evaluate_home', { ...home, home_price_usd: 900_000 }), found]) {
+      expect(least(r)).toBe(1)
+      expect(r.text).toContain('at least 0.92%')
+    }
+    const assumed = (await ok('estimate_affordability', home)).data.assumptions.find((a: any) => a.field === 'property_tax_percent')
+    expect(assumed).toEqual({ field: 'property_tax_percent', value: 0.92, source: 'Estimate for a new buyer in Manhattan, NY, the lowest rate that fits the Census survey' })
+    // Not for a tax someone sent, nor for a list without Manhattan, even where it came close.
+    const short = await places({ sort_by: 'share_within_reach', limit: 3 })
+    expect([short.data.counties_that_match > 3, short.text.includes('New York County')]).toEqual([true, false])
+    for (const r of [
+      await ok('estimate_affordability', { ...home, property_tax_percent: 1.2 }), await ok('evaluate_home', { ...home, home_price_usd: 900_000, property_tax_annual_usd: 14_000 }),
+      await places({ states: ['TX'] }), short,
+    ]) expect(least(r)).toBe(0)
   })
 })
 

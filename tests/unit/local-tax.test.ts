@@ -176,6 +176,29 @@ describe('a city\'s own figures', () => {
     expect(find('Scarsdale, NY')).toMatchObject({ taxFrom: 'Westchester County', tax: find('Westchester County, NY').tax })
     expect(notes(find('Scarsdale, NY'))).toMatch(/Westchester County/)
   })
+  it('calls Manhattan\'s rate a minimum, wherever that rate is shown', () => {
+    const county = find('New York County, NY')
+    // Typed in by hand: a bill of $10,001 on the middle home. With any other rate there, it may not be a minimum any more.
+    expect(county.tax).toEqual([[Number(((100 * 10_001) / county.medianValue!).toFixed(2)), 0]])
+    for (const text of ['New York County, NY', 'Manhattan, NY']) {
+      expect(find(text), text).toMatchObject({ tax: county.tax, taxOver: true })
+      expect(notes(find(text)), text).toContain(`In the Census survey, the typical property tax bill in ${text}, was over $10,000 a year. That is as far as the survey counts, so the typical rate is at least 0.92%.`)
+    }
+    const zips = Object.entries(zipRows as unknown as Record<string, unknown[]>).filter(([, row]) => row[0] === county.fips).map(([zip]) => find(zip))
+    const [borrowed, own] = [zips.filter((a) => a.taxFrom), zips.filter((a) => !a.taxFrom)]
+    expect([borrowed.length, own.length]).toEqual([55, 14])
+    for (const area of borrowed) {
+      expect(area, area.id).toMatchObject({ tax: county.tax, taxOver: true })
+      // It was once called the average there.
+      expect(notes(area), area.id).toContain(`In the Census survey, the typical property tax bill in New York County was over $10,000 a year. That is as far as the survey counts, so the typical rate is at least 0.92%. The rate in ${area.id} may differ.`)
+      expect(notes(area), area.id).not.toMatch(/average tax rate/)
+    }
+    // The others have a rate of their own. In seven of them the typical bill is under $10,000, so nothing is missing from it.
+    for (const area of own) expect(/at least/.test(notes(area)), area.id).toBe(area.taxOver === true)
+    expect(own.filter((a) => a.taxOver).map((a) => a.id)).toEqual(['10009', '10010', '10016', '10017', '10018', '10036', '10075'])
+    // Suffolk County's rate comes from bills past $10,000.
+    expect(countyAreas().filter((a) => a.taxOver).map((a) => a.label)).toEqual(['New York County, NY'])
+  })
   it('borrows from the county, and names it, where too few homes were surveyed', () => {
     const county = getArea('loving-county-tx')!
     const mentone = find('Mentone, TX')

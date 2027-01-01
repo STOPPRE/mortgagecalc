@@ -237,6 +237,9 @@ test.describe('the bill', () => {
     const ledger = page.getByTestId('bill-ledger')
     await expect(ledger).toContainText('Year 1')
     await page.getByTestId('bill-year').focus()
+    // Coming this close brings in the map above, which is taller than the room kept for it. A drag in that moment misses the knob.
+    await expect(page.getByTestId('map-title')).toBeVisible()
+    await page.getByTestId('knob-year').scrollIntoViewIfNeeded()
     await page.keyboard.press('End')
     await expect(ledger).toContainText('Year 30')
     await dragBy(page, 'knob-year', -200, 0)

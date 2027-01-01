@@ -1,0 +1,8 @@
+{
+  "about": "Producer price index for homeowners insurance premiums. Moves the 2025 county premiums to today.",
+  "source": "U.S. Bureau of Labor Statistics, series PCU9241269241262",
+  "sourceUrl": "https://api.bls.gov/publicAPI/v2/timeseries/data/PCU9241269241262",
+  "notice": "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.",
+  "base": { "period": "2025 average", "value": 268.559 },
+  "latest": { "month": "2026-11", "value": 279.547, "retrieved": "2026-12-27" }
+}

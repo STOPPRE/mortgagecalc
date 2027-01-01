@@ -49,7 +49,7 @@ mortgage insurance, closing costs and loan limits, so its prices are higher.
 |---|---|
 | Mortgage rates | CFPB Average Prime Offer Rate, weekly. The server looks it up and keeps a saved copy as a fallback |
 | Past rates | FHFA's monthly survey through 2016, the CFPB rate since |
-| Property tax | Our own calculation from the Census Bureau's American Community Survey. State tax records in seven states where taxes reset at a sale, with each town's own rate in Maryland and Michigan, and in the parts of New Jersey and New York where bills run past what the survey counts |
+| Property tax | Our own calculation from the Census Bureau's American Community Survey. State tax records in seven states where taxes reset at a sale, with each town's own rate in Maryland and Michigan. In other counties where the typical bill is over the $10,000 a year the survey counts to, the county's rate is our own calculation from the state's rates by town in New Jersey and New York, the city's own in Falls Church, Virginia, and our own rough estimate from the survey in Manhattan and Suffolk County, New York |
 | Home insurance | County premiums from the same survey, moved to the latest month with a Bureau of Labor Statistics price index |
 | Home values | The same survey, brought to 2025 with its newest one-year edition |
 | Loan limits and rules | FHFA, HUD, Fannie Mae, VA and USDA |
@@ -79,11 +79,11 @@ This product uses FHFA data but is neither endorsed nor certified by FHFA.
 
 | When | What |
 |---|---|
-| Any time | `npm run data:rates` refreshes the saved rates, the rate history and the insurance index |
-| After a new Census survey | It comes out about once a year. Change `FIVE_YEAR` or `ONE_YEAR` in `scripts/data/census.mjs`, then run `npm run data:places`. A new `ONE_YEAR` also needs that year's average in `base` in `data/insurance-index.json`: the build stops until it is there |
-| Each January | New loan limits. Update `data/lending-rules.json` and `scripts/data/loan-limits.json`, then run `npm run data:places` |
+| Any time | `npm run data:rates` refreshes the saved rates, the rate history and the insurance index. Then run `npm run mcp:view` |
+| After a new Census survey | It comes out about once a year. Change `FIVE_YEAR` or `ONE_YEAR` in `scripts/data/census.mjs`, then run `npm run data:places`. A new `ONE_YEAR` also needs that year's average in `base` in `data/insurance-index.json`: the build stops until it is there. Put the same `base` into `tests/unit/fixtures/insurance-index.json`, and run `npm run mcp:view` |
+| Each January | New loan limits. Update `data/lending-rules.json` and `scripts/data/loan-limits.json`, then run `npm run data:places` and `npm run mcp:view` |
 | Each October | FHFA's yearly housing report comes out, with the credit scores of the loans made the year before. The federal records of those loans are out by then. Change `YEAR`, `BASELINE` and `SCORES` at the top of `scripts/data/build-costs.mjs` and run `npm run data:costs` (it downloads 1.4 GB, and stops if the numbers look wrong). Then change the year in the table above and in `components/calculator/About.tsx`, and run `npm run mcp:view` |
-| When a tax at closing changes | `recheck` in `data/closing-taxes.json` lists what to look at again, by month. After adding a town, run `python3 scripts/data/zip-homes.py` (it reads 450 MB from the Census Bureau), then `npm run data:places` |
+| When a tax at closing changes | `recheck` in `data/closing-taxes.json` lists what to look at again, by month. After adding a town, run `python3 scripts/data/zip-homes.py` (it reads 450 MB from the Census Bureau), then `npm run data:places`. After any change, run `npm run mcp:view` |
 | When a state publishes new tax tables | Update `scripts/data/official-tax.json`. For towns in Maryland and Michigan, change the year and address in `scripts/data/read-local-tax.mjs` and run it on a Mac. Then run `npm run data:places` |
 
 ## Tests
@@ -104,6 +104,8 @@ as many.
 
 After a change to `components/calculator/`, `components/charts/`, `engine/`, `data/`, `app/globals.css` or `mcp/view/`, run `npm run mcp:view` to rebuild the
 chat view. A test fails if you forget.
+
+`verification/` holds a few click-through flows for a page checker that isn't in this repository. The tests above don't need it.
 
 ## What it leaves out
 

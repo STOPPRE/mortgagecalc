@@ -307,6 +307,7 @@ describe('every part of the page', () => {
     expect(words).toContain('moved to November 2026 with a Bureau of Labor Statistics price index, retrieved December 27, 2026. BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.')
     expect(words).toContain('7.20% for 30 years in the week of Dec 21. It comes out weekly')
     expect(words).toContain('Our own calculation from the Census Bureau’s survey, 2020 to 2024')
+    expect(words).toContain('the city’s own in Falls Church, Virginia')
     // Handbook 4000.1, II.A.5.d.viii: 31/43, 37/47 or 40/50 where a person approves the loan. Its software has no such limit, so nobody may take ours for one.
     expect(words).toContain('HUD names a highest debt limit only for loans its software doesn’t approve, 43% to 50% of income, and the VA names none. The 50% used here is our own assumption.')
     expect(words).toContain('Mortgage insurance on conventional loans, and what your score and down payment do to their rate, are our own estimates, not a price list.')

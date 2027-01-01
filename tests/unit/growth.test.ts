@@ -110,4 +110,3 @@ it('resample keeps the end points and the requested length', () => {
   near(values[95], points.at(-1)!.balance, 1e-6)
   assert.ok(values.every((v, i) => i === 0 || v >= values[i - 1]))
 })
-

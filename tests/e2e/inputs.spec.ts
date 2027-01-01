@@ -297,7 +297,7 @@ test.describe('the place box', () => {
     // The address of a listing pushed the button that closes the message off the screen.
     await page.setViewportSize({ width: 320, height: 700 })
     await open(page)
-    await type(page, 'place', 'https://www.example.com/homedetails/1234-Barton-Springs-Road-Austin-TX-78704/29384756_zpid/')
+    await type(page, 'place', 'https://www.example.com/homedetails/1234-Long-Example-Street-Austin-TX-78704/29384756_zpid/')
     await expect(page.getByTestId('place-list')).toContainText('No match for')
     expect(await sticksOut(page)).toBe(0)
     await page.getByTestId('income').click()

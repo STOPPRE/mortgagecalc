@@ -132,7 +132,7 @@ export function assumeCosts(c: Context, p: Purchase, price: number, monthly: { p
   if (p.property_tax_percent === undefined && p.property_tax_annual_usd === undefined) {
     c.assumptions.push({
       field: 'property_tax_percent', value: round((monthly.propertyTax * 1200) / price, 3),
-      source: `Estimate for a new buyer in ${inWords(c.area.taxFrom ?? c.area.label)}, from Census survey or state tax records`,
+      source: `Estimate for a new buyer in ${inWords(c.area.taxFrom ?? c.area.label)}, from Census survey or official tax rates`,
     })
   }
   if (p.home_insurance_annual_usd === undefined) {

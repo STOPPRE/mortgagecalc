@@ -201,4 +201,3 @@ it('chart tween interpolates numbers and arrays element-wise', () => {
   assert.deepEqual(lerpChart(from, to, 1), to)
   assert.deepEqual(lerpChart<typeof to>({}, to, 0), to)
 })
-

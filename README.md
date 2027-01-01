@@ -7,6 +7,7 @@ Calculators for money decisions that take years to play out, in one design and w
 | `/` | A card for each calculator, with an example to try |
 | `/mortgage` | How much house can you afford in the US, and what is holding the price down? |
 | `/growth` | What do the same savings become under two sets of assumptions? |
+| `/payoff` | When does a loan end, what does it cost, and what does paying extra save? |
 
 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) describes the design, and how to add a calculator.
 

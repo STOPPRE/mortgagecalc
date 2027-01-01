@@ -2,13 +2,14 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect, open, shownPrice, test } from './support/test'
 
-/** The home page, the growth calculator, and what the calculators share. */
+/** The home page, the growth and loan payoff calculators, and what the calculators share. */
 
 const awake = (page: Page, box: string) => page.waitForFunction((id) => {
   const el = document.querySelector(id)
   return el && Object.keys(el).some((k) => k.startsWith('__reactProps')) && !('restoring' in document.documentElement.dataset)
 }, box)
 const openGrowth = async (page: Page, hash = '') => { await page.goto(`/growth${hash}`); await awake(page, '#years') }
+const openPayoff = async (page: Page, hash = '') => { await page.goto(`/payoff${hash}`); await awake(page, '#balance') }
 const openHome = async (page: Page) => { await page.goto('/'); await awake(page, '[data-testid=card-growth] input') }
 const SIZES = [320, 390, 768, 1440]
 
@@ -24,6 +25,19 @@ test.describe('the home page', () => {
     await expect(page).toHaveURL(/\/growth$/)
     await expect(page.locator('#shared-monthly')).toHaveValue('1,000')
     await expect(page.getByTestId('figures')).toContainText(promised)
+  })
+  test('has a loan card that agrees with the loan page', async ({ page }) => {
+    await openHome(page)
+    const card = page.getByTestId('card-payoff')
+    await expect(card).toContainText('2 years 10 months sooner, with $3,656 less interest.')
+    await card.getByRole('slider').fill('0')
+    await expect(card).toContainText('$11,799 of interest over 10 years.')
+    await card.getByRole('slider').fill('300')
+    const [promised] = /\$[\d,]+/.exec(await card.locator('.calc-card-result').innerText())!
+    await card.getByRole('link').click()
+    await expect(page).toHaveURL(/\/payoff$/)
+    await expect(page.locator('#extraMonthly')).toHaveValue('300')
+    await expect(page.getByTestId('finding')).toContainText(`${promised} less interest`)
   })
   test('has a mortgage card that agrees with the mortgage page', async ({ page }) => {
     await openHome(page)
@@ -118,6 +132,72 @@ test.describe('the growth calculator', () => {
   })
 })
 
+test.describe('the loan payoff calculator', () => {
+  test('opens with a worked example and answers as you type', async ({ page }) => {
+    await openPayoff(page)
+    const [finding, figures] = [page.getByTestId('finding'), page.getByTestId('figures')]
+    await expect(finding).toContainText('Paid off 2 years 10 months sooner, with $3,656 less interest.')
+    for (const text of ['$11,799', '$348.33', '$8,143', '$448.33', '7 years 2 months']) await expect(figures).toContainText(text)
+    await page.fill('#extraMonthly', '0')
+    await expect(finding).toContainText('Paid off in 10 years, after $11,799 of interest.')
+    await expect(figures).not.toContainText('Paying extra')
+    await page.fill('#extraNow', '30000')
+    await expect(finding).toContainText('Paid off today,')
+    await expect(page.getByTestId('payments')).toHaveCount(0)
+    await page.fill('#extraNow', '5000')
+    await expect(page.getByTestId('schedule').locator('tbody tr').first()).toContainText('Today')
+    await page.getByRole('button', { name: 'By month' }).click()
+    await expect(page.getByTestId('schedule').locator('tbody tr').last()).toContainText('$0.00')
+  })
+  test('says in which month the loan ends, counted from today', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-15T17:00:00Z'))
+    await openPayoff(page)
+    await expect(page.getByTestId('finding')).toContainText('Your last payment would be in March 2034.')
+    await expect(page.getByTestId('figures')).toContainText('January 2037')
+  })
+  test('takes a payment instead of the years, and says when it is too small', async ({ page }) => {
+    await openPayoff(page)
+    await page.locator('#byPayment').check()
+    // The payment for ten years, rounded up to the cent, so the answer stays the same.
+    await expect(page.locator('#payment')).toHaveValue('348.33')
+    await expect(page.getByTestId('figures')).toContainText('10 years')
+    await page.fill('#payment', '175')
+    await expect(page.locator('#payment-error')).toContainText('The first month’s interest is $175.00.')
+    await expect(page.locator('.notice')).toContainText('Showing the last valid result')
+    await expect(page.getByTestId('figures')).toContainText('$11,799')
+    await page.fill('#payment', '600')
+    await expect(page.locator('#payment-error')).toHaveCount(0)
+    await expect(page.getByTestId('figures')).toContainText('$600.00')
+  })
+  test('can be read year by year, and a short loan month by month', async ({ page }) => {
+    await openPayoff(page)
+    await page.locator('.chart-hit').focus()
+    await page.keyboard.press('Home')
+    await expect(page.locator('.tooltip')).toContainText('$30,000.00')
+    await page.keyboard.press('PageUp')
+    await expect(page.locator('.tooltip')).toContainText('Year 5')
+    await expect(page.locator('.tooltip')).toContainText('$10,431.84')
+    await page.keyboard.press('End')
+    await expect(page.locator('.tooltip')).toContainText('$0.00')
+    await page.fill('#years', '2')
+    await page.locator('.chart-hit').focus()
+    await page.keyboard.press('Home')
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator('.tooltip')).toContainText('Month 1')
+  })
+  test('remembers the numbers, and a link wins over them', async ({ page }) => {
+    await openPayoff(page)
+    await page.fill('#balance', '12000')
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('fincast.payoff'))).toContain('a=12000')
+    await page.reload()
+    await expect(page.locator('#balance')).toHaveValue('12,000')
+    await page.goto('about:blank')
+    await openPayoff(page, '#a=5000&r=20&by=payment&p=200')
+    await expect(page.locator('#payment')).toHaveValue('200')
+    await expect(page).toHaveURL(/\/payoff$/)
+  })
+})
+
 test('one choice of theme holds on every page', async ({ page }) => {
   await openHome(page)
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme)
@@ -130,7 +210,7 @@ test('one choice of theme holds on every page', async ({ page }) => {
   expect(await theme()).toBe('dark')
 })
 
-for (const path of ['/', '/growth']) {
+for (const path of ['/', '/growth', '/payoff']) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} in ${colorScheme} fits every width and can be used by everyone`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })

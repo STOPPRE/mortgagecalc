@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   // Chat apps need the full address of the preview picture.
   metadataBase: new URL(SITE),
   title: 'FinCast: calculators for big money decisions',
-  description: 'Calculators for the money decisions that take years to play out: the home you can afford, and what your savings could grow to.',
+  description: 'Calculators for the money decisions that take years to play out: the home you can afford, what your savings could grow to, and when a loan is paid off.',
   openGraph: { type: 'website', siteName: 'FinCast' },
   twitter: { card: 'summary_large_image' },
 }
@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 /**
  * Runs before the first paint. The mortgage calculator once lived at the root, so a link with a buyer's numbers after the #
  * goes on to its page. Then it picks the theme: the one chosen here once, or else the device's, also when that changes later.
- * On the growth page it hides the example while saved numbers are on their way in, for four seconds at most. A page that is
+ * On a calculator's page it hides the example while saved numbers are on their way in, for four seconds at most. A page that is
  * loaded but not on screen, such as a background tab, shows its finished state and plays nothing.
  */
 const beforePaint = `(function(d){
@@ -36,8 +36,8 @@ if(l.pathname==='/'&&l.hash.indexOf('=')>0){l.replace('/mortgage'+l.search+l.has
 var m=matchMedia('(prefers-color-scheme: dark)');
 function pick(){var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t||(m.matches?'dark':'light')}
 pick();m.addEventListener('change',pick);
-try{saved=localStorage.getItem('fincast.growth')}catch(e){}
-if(l.pathname==='/growth'&&(saved||l.hash.indexOf('=')>0)){d.dataset.restoring='';setTimeout(function(){delete d.dataset.restoring},4000)}
+try{saved=localStorage.getItem('fincast'+l.pathname.replace('/','.'))}catch(e){}
+if(l.pathname!=='/'&&(saved||l.hash.indexOf('=')>0)){d.dataset.restoring='';setTimeout(function(){delete d.dataset.restoring},4000)}
 function away(){d.toggleAttribute('data-offscreen',document.visibilityState==='hidden')}
 away();document.addEventListener('visibilitychange',away);
 })(document.documentElement)`

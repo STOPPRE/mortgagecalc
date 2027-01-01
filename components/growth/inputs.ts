@@ -4,6 +4,7 @@
  */
 
 import { GROWTH_LIMITS, type GrowthInput } from '@/engine/growth'
+import { checkMoney, checkRange } from '@/components/suite/checks'
 import { toNumber } from '@/components/suite/typed'
 
 export const LIMITS = { ...GROWTH_LIMITS, name: { max: 40 } }
@@ -47,22 +48,6 @@ export function sanitizeYears(raw: string) {
 export function sanitizeName(raw: string) {
   // Strip control characters, keep the rest as typed.
   return raw.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, LIMITS.name.max)
-}
-
-type Checked = { value: number; error?: undefined } | { value?: undefined; error: string }
-
-function checkMoney(text: string, label: string): Checked {
-  if (text === '') return { value: 0 }
-  const value = toNumber(text)
-  if (!Number.isFinite(value) || value < 0) return { error: `Enter ${label} as a dollar amount.` }
-  if (value > LIMITS.money.max) return { error: 'Enter an amount up to $1,000,000,000.' }
-  return { value }
-}
-
-function checkRange(text: string, { min, max }: { min: number; max: number }, message: string): Checked {
-  const value = toNumber(text)
-  if (!Number.isFinite(value) || value < min || value > max) return { error: message }
-  return { value }
 }
 
 /** `values` is null while any field is invalid. */

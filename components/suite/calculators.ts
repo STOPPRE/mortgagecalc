@@ -4,6 +4,7 @@ export const CALCULATORS = [
   // The mortgage page has a layout of its own for now, so the browser loads it as a new page.
   { id: 'mortgage', name: 'Mortgage', href: '/mortgage', accent: 'blue', ownLayout: true },
   { id: 'growth', name: 'Growth', href: '/growth', accent: 'green', ownLayout: false },
+  { id: 'payoff', name: 'Loan payoff', href: '/payoff', accent: 'clay', ownLayout: false },
 ] as const
 
 export type CalculatorId = (typeof CALCULATORS)[number]['id']

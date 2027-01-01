@@ -102,7 +102,7 @@ export function scheduleRows(pointsA: GrowthPoint[], pointsB: GrowthPoint[], ste
  * Resample a monthly series to a fixed number of evenly spaced values so two
  * series of any length can be tweened into each other.
  */
-export function resample(points: GrowthPoint[], key: 'balance' | 'contributed', samples: number): number[] {
+export function resample<K extends string>(points: Record<K, number>[], key: K, samples: number): number[] {
   const out = new Array<number>(samples)
   const lastIndex = points.length - 1
   for (let i = 0; i < samples; i += 1) {

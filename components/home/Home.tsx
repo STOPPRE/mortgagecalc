@@ -1,12 +1,7 @@
 import { Colophon } from '@/components/suite/Colophon'
 import { Masthead } from '@/components/suite/Masthead'
-import { GrowthCard, MortgageCard } from './cards'
+import { GrowthCard, MortgageCard, PayoffCard } from './cards'
 import type { MortgageExample } from './mortgage-example'
-
-const NEXT = [
-  ['Loan payoff', 'When a loan ends, what it costs in interest, and what paying a little extra saves.'],
-  ['Start early or late', 'Investing early and stopping, against starting later and keeping on.'],
-]
 
 export function Home({ mortgage }: { mortgage: MortgageExample }) {
   return (
@@ -21,10 +16,14 @@ export function Home({ mortgage }: { mortgage: MortgageExample }) {
         <section className="calc-cards" id="calculators" aria-label="Calculators" tabIndex={-1}>
           <MortgageCard example={mortgage} />
           <GrowthCard />
-        </section>
-        <section className="coming" aria-labelledby="coming-title">
-          <h2 id="coming-title" className="terms-title">Coming next</h2>
-          <dl>{NEXT.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+          <PayoffCard />
+          <article className="calc-card coming" data-accent="plum">
+            <p className="plate-caption"><span>Coming next</span></p>
+            <div className="calc-card-body">
+              <h2 className="calc-card-title">Start early <em>or late.</em></h2>
+              <p className="calc-card-text">Investing early and stopping, against starting later and keeping on.</p>
+            </div>
+          </article>
         </section>
       </main>
       <Colophon>

@@ -295,6 +295,10 @@ html[data-restoring] .restorable {
   margin: 0;
 }
 
+.lost-way {
+  margin-top: 20px;
+}
+
 .calc-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -290,6 +290,22 @@ test('one choice of theme holds on every page', async ({ page }) => {
   expect(await theme()).toBe('dark')
 })
 
+test('an address without a page says so, and leads home', async ({ page }) => {
+  // Chromium reports a page that answers 404 as an error, and these tests allow none.
+  await page.route('**/no-such/page', async (route) => {
+    const response = await route.fetch()
+    expect(response.status()).toBe(404)
+    await route.fulfill({ response, status: 200 })
+  })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/no-such/page')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing is at this address.')
+  await page.getByRole('link', { name: 'Go to the home page' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  expect((await page.request.get('/api/nothing')).status()).toBe(404)
+})
+
 test('the menu takes one line on the smallest phone, on every page', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
   for (const path of ['/', '/mortgage', '/early-or-late']) {

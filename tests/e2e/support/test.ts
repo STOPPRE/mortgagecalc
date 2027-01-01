@@ -21,7 +21,7 @@ export { expect }
 
 /** Opens the page, with a buyer's numbers in the address if given, and waits until it answers to clicks. */
 export async function open(page: Page, numbers = '') {
-  await page.goto(`/${numbers && `#${numbers}`}`)
+  await page.goto(`/mortgage${numbers && `#${numbers}`}`)
   await page.waitForFunction(() => {
     const box = document.querySelector('[data-testid=income]')
     return box && Object.keys(box).some((k) => k.startsWith('__reactProps')) && !('restoring' in document.documentElement.dataset)

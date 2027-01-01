@@ -1,0 +1,97 @@
+'use client'
+
+import Link from 'next/link'
+import { useId, useMemo, useState, type ReactNode } from 'react'
+import { compareGrowth, resample, type GrowthInput } from '@/engine/growth'
+import { cloneState, DEFAULT_STATE, validate } from '@/components/growth/inputs'
+import { encodeState } from '@/components/growth/share'
+import { moneyWhole } from '@/components/suite/format'
+import { lerpNumber, DURATION } from '@/components/suite/motion'
+import { niceScale } from '@/components/suite/scale'
+import { useTween } from '@/components/suite/use-motion'
+import { MiniChart } from './MiniChart'
+import type { MortgageExample } from './mortgage-example'
+
+function Card({ id, kind, title, text, result, note, chart, slider, link }: {
+  id: string
+  kind: string
+  title: ReactNode
+  text: string
+  result: ReactNode
+  note: string
+  chart: ReactNode
+  slider: { label: string; min: number; max: number; step: number; value: number; onChange: (value: number) => void }
+  link: ReactNode
+}) {
+  const box = useId()
+  return (
+    <article className="calc-card" data-testid={`card-${id}`}>
+      <p className="plate-caption"><span>{kind}</span></p>
+      <div className="calc-card-body">
+        <h2 className="calc-card-title">{title}</h2>
+        <p className="calc-card-text">{text}</p>
+        {chart}
+        <p className="calc-card-result" aria-live="polite">{result}</p>
+        <div className="calc-card-slider">
+          <label htmlFor={box}>{slider.label}</label>
+          <output htmlFor={box}>{moneyWhole(slider.value)}</output>
+          <input
+            id={box} className="slider" type="range" min={slider.min} max={slider.max} step={slider.step} value={slider.value}
+            aria-valuetext={moneyWhole(slider.value)} onChange={(e) => slider.onChange(Number(e.target.value))}
+          />
+        </div>
+        <p className="field-help">{note}</p>
+        {link}
+      </div>
+    </article>
+  )
+}
+
+const HELD_BY = {
+  income: 'Income sets the limit.', cash: 'Savings set the limit.', loanLimit: 'The loan limit sets it.', down: 'The down payment sets it.', nothing: '',
+} as const
+
+export function MortgageCard({ example: { steps, rate, cash, debts } }: { example: MortgageExample }) {
+  const [income, setIncome] = useState(110_000)
+  const [{ income: min }, { income: next }] = steps
+  const step = steps.find((s) => s.income === income)!
+  const max = steps[steps.length - 1]
+  const mark = useTween((income - min) / (max.income - min), lerpNumber, DURATION.transition)
+  return (
+    <Card
+      id="mortgage" kind="Mortgage"
+      title={<>How much house <em>can you afford?</em></>}
+      text="The highest price a lender’s rules allow, what holds it there, and what would raise it."
+      chart={<MiniChart lines={[{ values: steps.map((s) => s.price), tone: 'gold' }]} max={niceScale(Math.max(...steps.map((s) => s.price))).max} mark={mark} />}
+      result={<>Up to about <strong>{moneyWhole(Math.round(step.price / 1000) * 1000)}</strong>. {HELD_BY[step.decidedBy]}</>}
+      slider={{ label: 'Yearly income', min, max: max.income, step: next - min, value: income, onChange: setIncome }}
+      note={`Example: ${moneyWhole(cash)} saved, ${moneyWhole(debts)} of monthly debts and a ${rate}% rate, with US average taxes and insurance.`}
+      link={<a className="button primary" href={step.href}>Open the mortgage calculator</a>}
+    />
+  )
+}
+
+export function GrowthCard() {
+  const [monthly, setMonthly] = useState(500)
+  const state = useMemo(() => {
+    const next = cloneState(DEFAULT_STATE)
+    next.scenarios[0].monthly = String(monthly)
+    return next
+  }, [monthly])
+  const input = validate(state).values as GrowthInput
+  const model = compareGrowth(input)
+  const [slow, fast] = model.scenarios
+  const max = useTween(niceScale(model.maxBalance).max, lerpNumber, DURATION.transition)
+  return (
+    <Card
+      id="growth" kind="Growth"
+      title={<>Two futures, <em>side by side.</em></>}
+      text="What the same savings become at two rates of return, and how much of it is growth."
+      chart={<MiniChart lines={[{ values: resample(fast.points, 'balance', 48), tone: 'gold' }, { values: resample(slow.points, 'balance', 48), tone: 'slate' }]} max={max} mark={1} />}
+      result={<><strong>{moneyWhole(fast.summary.finalBalance)}</strong> at {fast.ratePct}%, or {moneyWhole(slow.summary.finalBalance)} at {slow.ratePct}%.</>}
+      slider={{ label: 'Saved every month', min: 100, max: 2000, step: 50, value: monthly, onChange: setMonthly }}
+      note={`Example: ${moneyWhole(fast.start)} to start, then ${input.years} years.`}
+      link={<Link className="button primary" href={`/growth#${encodeState(state)}`}>Open the growth calculator</Link>}
+    />
+  )
+}

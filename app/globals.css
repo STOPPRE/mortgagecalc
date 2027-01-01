@@ -90,7 +90,7 @@
   body {
     @apply bg-board font-sans text-base text-ink antialiased;
   }
-  /* A saved link is being read back: don't flash someone else's numbers first. The script in app/layout.tsx ends this if it takes too long. */
+  /* A saved link is being read back: don't flash someone else's numbers first. The script in app/(mortgage)/layout.tsx ends this if it takes too long. */
   html[data-restoring] main { visibility: hidden; }
   :focus-visible {
     outline: 3px solid var(--focus);

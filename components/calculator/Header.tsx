@@ -52,6 +52,7 @@ export function Header({ market, hash, missing, link, onStartOver }: Props) {
   return (
     <header className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-x-8 px-4 pt-4 sm:px-8">
       <div className="py-1">
+        <a className="link no-print -mb-2.5 -mt-4 flex min-h-11 w-fit items-center text-[0.9375rem] text-soft" href="/" data-testid="suite-home">FinCast calculators</a>
         <h1 className="text-xl font-medium">How much house can you afford?</h1>
         <p className="no-print text-[0.9375rem] text-soft">Change any underlined number, or drag the house.</p>
       </div>
@@ -77,7 +78,7 @@ function ThemeButton() {
   useEffect(() => {
     const look = () => setDark(document.documentElement.dataset.theme === 'dark')
     look()
-    // It also changes with the device, as long as nobody chose here. See the script in app/layout.tsx.
+    // It also changes with the device, as long as nobody chose here. See the script in app/(mortgage)/layout.tsx.
     const changes = new MutationObserver(look)
     changes.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     return () => changes.disconnect()

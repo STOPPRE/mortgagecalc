@@ -677,7 +677,7 @@ test.describe('a link', () => {
     await expect(page.getByTestId('income')).toHaveValue('$90,000')
     await expect(page.getByTestId('home-price')).toHaveValue('')
     // What Copy link gives for the example is an address with nothing after the #.
-    await page.goto('/#')
+    await page.goto('/mortgage#')
     await expect(page.getByTestId('income')).toHaveValue('$110,000')
     await expectPrice(page, (await answerFor(request)).price)
   })
@@ -699,9 +699,9 @@ test.describe('a link', () => {
     await open(page, FIRST)
     const asked: string[] = []
     page.on('request', (r) => { if (r.url().includes('/api/')) asked.push(r.url()) })
-    await page.goto('/#income=95000&place=travis-county-tx')
+    await page.goto('/mortgage#income=95000&place=travis-county-tx')
     await expectPrice(page, (await answerFor(request, { annualIncome: 95_000 }, 'travis-county-tx')).price)
-    await page.goto('/#income=95000')
+    await page.goto('/mortgage#income=95000')
     await expectPrice(page, (await answerFor(request, { annualIncome: 95_000 })).price)
     expect(asked).toEqual([])
     expect(await restoring(page)).toBe(false)
@@ -848,7 +848,7 @@ test.describe('a link', () => {
     test('gives up on an answer that never comes, and offers another try', async ({ page }) => {
       await page.clock.install()
       await hold(page, TRAVIS)
-      await page.goto('/#income=150000&place=travis-county-tx')
+      await page.goto('/mortgage#income=150000&place=travis-county-tx')
       await page.clock.runFor(2_000)
       await expect(page.getByTestId('note')).toContainText('is loading.')
       await page.clock.runFor(20_000)
@@ -864,7 +864,7 @@ test.describe('before the page’s script is here', () => {
   /** A slow connection: the page is there to see and to type in, and its script is still on the way. */
   const early = async (page: Page, numbers = '', held = SCRIPTS) => {
     const letGo = await hold(page, held)
-    await page.goto(`/${numbers && `#${numbers}`}`, { waitUntil: 'commit' })
+    await page.goto(`/mortgage${numbers && `#${numbers}`}`, { waitUntil: 'commit' })
     await expect(page.getByTestId('income')).toBeVisible()
     // With only the page's own part missing, React is already here and listens to everything.
     if (held !== SCRIPTS) await page.waitForFunction(() => Object.keys(document).some((key) => key.startsWith('_reactListening')))
@@ -881,7 +881,7 @@ test.describe('before the page’s script is here', () => {
     test(`a link shows the example after four seconds, and its own numbers in the end, on ${screen}`, async ({ page, request }) => {
       await page.setViewportSize({ width, height: 844 })
       const letGo = await hold(page, SCRIPTS)
-      await page.goto('/#income=95000', { waitUntil: 'commit' })
+      await page.goto('/mortgage#income=95000', { waitUntil: 'commit' })
       await page.waitForTimeout(3_000)
       expect(await restoring(page)).toBe(true)
       // Nothing is asked of the page meanwhile, since a question makes it catch up. Left alone, Safari's engine painted nothing at all on a phone.
@@ -902,7 +902,7 @@ test.describe('before the page’s script is here', () => {
     // painted nothing at all as long as the page asked for its place before it was back in sight.
     await page.setViewportSize({ width: 390, height: 844 })
     const letGo = await hold(page, SCRIPTS)
-    await page.goto('/#income=95000', { waitUntil: 'commit' })
+    await page.goto('/mortgage#income=95000', { waitUntil: 'commit' })
     await page.waitForTimeout(1_500)
     await page.evaluate(() => scrollTo(0, 900))
     expect(await restoring(page)).toBe(true)
@@ -1131,7 +1131,7 @@ test.describe('before the page’s script is here', () => {
   const MISSING = [SCRIPTS]
   test.beforeAll(async ({ request }) => {
     // The page's own file has another name after every build, so it is found by a box that only it has.
-    const files = new Set((await (await request.get('/')).text()).match(/\/_next\/static\/chunks\/[^"\\]+\.js/g))
+    const files = new Set((await (await request.get('/mortgage')).text()).match(/\/_next\/static\/chunks\/[^"\\]+\.js/g))
     const own: string[] = []
     for (const file of files) if ((await (await request.get(file)).text()).includes('note-action')) own.push(file)
     expect(own).toHaveLength(1)

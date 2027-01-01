@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './mcp/view/**/*.{ts,tsx}'],
+  // Only the mortgage page uses Tailwind. The rest of the suite has app/styles/suite.css.
+  content: ['./app/(mortgage)/**/*.{ts,tsx}', './components/{calculator,charts}/**/*.{ts,tsx}', './mcp/view/**/*.{ts,tsx}'],
   darkMode: ['selector', '[data-theme="dark"]'],
   // Tailwind takes `!link` in code for a class, and the rule it then writes has no selector, which stops Next's build.
   blocklist: ['!editable', '!button', '!cell', '!link'],

@@ -2,7 +2,7 @@
 
 ## Project
 
-- **Name:** Mortgage Affordability Calculator
+- **Name:** FinCast, a suite of financial calculators: a home page, mortgage affordability and investment growth so far
 - **Platform:** web (Next.js 16, React 19, Tailwind 3, TypeScript), plus an MCP server and a chat view built from the same code
 - **Backend:** none. The server only reads files in `data/` and two public feeds (CFPB rates, BLS insurance index)
 - **Hosting:** Firebase App Hosting, backend `afford-calc` in the project `financial-calculators-2026`. Only this calculator is in there for
@@ -26,10 +26,14 @@ Never call something done without a real check that passed. Never loosen a test 
 - `engine/`: all the math, in plain TypeScript with no dependencies and no I/O. The page, the chat view, the API and the MCP
   tools all call it. Never work out a price, a payment or a limit anywhere else.
 - `server/`: places (from files) and market data. `createMarket({ now, fetch })` is the seam: tests pass their own clock and fetch.
-- `app/page.tsx`: made once, when the site is built. A server that was asleep took 6 to 8 seconds to make it for a visitor. The rates in
+- `app/(suite)/`: the home page and every calculator in the shared design. `components/suite/` has the shared parts, `components/growth/` and
+  `components/home/` the pages. `DESIGN_SYSTEM.md` says how it looks and how to add a calculator. No Tailwind here.
+- `app/(mortgage)/`: the mortgage page at `/mortgage`, with its own layout and styles until its redesign. Links from when it lived at `/` are
+  sent on by the script in `app/(suite)/layout.tsx`.
+- `app/(mortgage)/mortgage/page.tsx`: made once, when the site is built. A server that was asleep took 6 to 8 seconds to make it for a visitor. The rates in
   it are from that day, so nothing but `useMarket` may use them: it brings this week's from `/api/rates`.
 - `mcp/`: tools, texts and the chat view. `mcp/view/page.json` is built, never edited.
-- `components/`: `calculator/` is the page, `charts/` the drawings. Anything a person can touch or a test looks for has a `data-testid`.
+- `components/`: `calculator/` is the mortgage page, `charts/` the drawings. Anything a person can touch or a test looks for has a `data-testid`.
 - `data/`: built by `scripts/data/`. `data/lending-rules.json` is the one place for lending numbers, each with its source.
   `data/closing-taxes.json` and `closing-taxes-towns.json` have the taxes and recording fees buyers pay at closing, and what to check again when.
 
@@ -42,7 +46,7 @@ Never call something done without a real check that passed. Never loosen a test 
 - Tailwind takes `if (!link)` for a class named `!link`. If `link` is also a class in `globals.css`, the rule it writes has no selector,
   and the build stops with "Invalid empty selector". Add the name to `blocklist` in `tailwind.config.js`.
 - Next's names for its files change with every build and every version. A test that needs one looks for what is in it.
-- After a change to `components/`, `engine/`, `data/`, `app/globals.css` or `mcp/view/`, run `npm run mcp:view`, or a test fails.
+- After a change to `components/calculator/`, `components/charts/`, `engine/`, `data/`, `app/globals.css` or `mcp/view/`, run `npm run mcp:view`, or a test fails.
 - The chat view's page is stored compressed because Next's minifier corrupts it as plain text.
 - Code from a new package inside the chat view or the local server needs a line in `THIRD-PARTY-NOTICES.txt`. A test says which.
 - **Money is judged to half a cent**, in the engine and in tests. Never compare two amounts for exact equality.
@@ -60,11 +64,11 @@ Never call something done without a real check that passed. Never loosen a test 
   `preventDefault()` there: Safari then sends no click at all, and the tap does nothing. Anything laid out past the right edge,
   even for one frame, leaves the page scrolling sideways.
 - **Safari paints nothing** while scripts are still on their way until enough text is in sight, and text that was hidden when it was
-  laid out never counts. Asking for the scroll position lays the page out, so `app/layout.tsx` does that last. A test that hangs only in
+  laid out never counts. Asking for the scroll position lays the page out, so `app/(mortgage)/layout.tsx` does that last. A test that hangs only in
   Safari's engine can mean a blank page: look at `performance.getEntriesByType('paint')` before you change the test.
 - **Most of the page follows the typing a moment later** (`useDeferredValue`), and a drawing can be worked out and then thrown away.
   What the next press relies on, such as the chart's scale, belongs in a layout effect, never in a ref written while rendering.
-- **Typing before the page is awake:** the small script in `app/layout.tsx` notes it down and `useEarly` takes it over. React repeats
+- **Typing before the page is awake:** the small script in `app/(mortgage)/layout.tsx` notes it down and `useEarly` takes it over. React repeats
   the focus from that moment as an event that isn't `isTrusted`. Selecting the box's text on that one would lose the first digit.
 - **A box whose text changes while someone is in it** (a place arrives, Back, an arrow key): the browser puts the cursor behind the
   new text, and what they type is glued to it. Every box needs `useSwapped` from `fields.tsx`.
@@ -74,6 +78,8 @@ Never call something done without a real check that passed. Never loosen a test 
 - **Tests in Safari's engine:** no screenshots in traces, and no video. macOS keeps every frame until it restarts, and a full
   run once filled this Mac's memory and disk. `boundingBox()` gives the old place of a chart label that moved, so measure inside
   the page with `getBoundingClientRect()`.
+- Node and browsers can write the same number differently (`$400.0K` and `$400K`), and React then draws the whole page again. Give
+  `Intl.NumberFormat` both its smallest and its largest number of decimals.
 - "Today" is the date on the US East Coast (`usDay`). The rate table already holds next week's row, which starts on its Monday.
 - The BLS feed allows 25 calls a day. "The insurance index is not usable" in the log only means today's are used up.
 

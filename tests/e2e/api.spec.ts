@@ -5,7 +5,7 @@ import { ask } from './support/chat'
 const buyer = { annual_income_usd: 110_000, cash_available_usd: 60_000, monthly_debts_usd: 500 }
 
 test('the page has an icon for every browser, and a picture for shared links', async ({ request }) => {
-  const html = await (await request.get('/')).text()
+  const html = await (await request.get('/mortgage')).text()
   const found = [...html.matchAll(/<(?:link|meta)[^>]*(?:rel="(?:icon|apple-touch-icon)"|property="og:image"|name="twitter:image")[^>]*>/g)].map(([tag]) => /(?:href|content)="([^"]+)"/.exec(tag)![1])
   expect(found.length).toBeGreaterThanOrEqual(5)
   for (const address of [...found, '/favicon.ico']) {

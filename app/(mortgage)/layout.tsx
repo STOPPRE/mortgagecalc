@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Special_Gothic, Special_Gothic_Expanded_One } from 'next/font/google'
 import { SITE } from '@/mcp/view/contract'
-import './globals.css'
+import '../globals.css'
 
 const text = Special_Gothic({ subsets: ['latin'], variable: '--font-text', display: 'swap' })
 const price = Special_Gothic_Expanded_One({ subsets: ['latin'], weight: '400', variable: '--font-price', display: 'swap' })
@@ -9,10 +9,10 @@ const price = Special_Gothic_Expanded_One({ subsets: ['latin'], weight: '400', v
 export const metadata: Metadata = {
   // Chat apps need the full address of the preview picture.
   metadataBase: new URL(SITE),
-  title: 'How much house can you afford?',
+  title: 'How much house can you afford? | FinCast',
   description:
     'The highest home price your income, cash and lending rules allow, what holds it down, and what would raise it. With current mortgage rates and local property tax, insurance and loan limits.',
-  openGraph: { type: 'website', url: '/' },
+  openGraph: { type: 'website', url: '/mortgage' },
   twitter: { card: 'summary_large_image' },
 }
 

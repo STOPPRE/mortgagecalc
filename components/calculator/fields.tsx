@@ -51,7 +51,7 @@ export function selectSoon(box: HTMLInputElement) {
 
 /**
  * Selects a box's text on focus. React repeats a focus from before it was ready, and that one isn't `isTrusted`: the
- * script in app/layout.tsx has dealt with it, and a first digit may be here by now.
+ * script in app/(mortgage)/layout.tsx has dealt with it, and a first digit may be here by now.
  */
 export const selectOnFocus = ({ currentTarget, isTrusted }: FocusEvent<HTMLInputElement>) => { if (isTrusted) selectSoon(currentTarget) }
 
@@ -95,7 +95,7 @@ export function useOnScreen(ref: RefObject<HTMLElement | null>) {
 export const Awake = createContext(true)
 
 /**
- * Takes over what was typed or chosen in a box before the page's script was here, which the script in app/layout.tsx noted
+ * Takes over what was typed or chosen in a box before the page's script was here, which the script in app/(mortgage)/layout.tsx noted
  * down. The page reads its link first, so this goes on top of that, just as it would have later. `gone`: the box has been
  * left since, and nothing else will say so. `texts`: all it has had, from the one it came with to this one. `each`: every
  * time someone was in the box counts, one after the other, because a number they left there stays when the next one can't

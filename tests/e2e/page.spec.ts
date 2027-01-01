@@ -374,7 +374,7 @@ test.describe('the link', () => {
     const before = await shownPrice(page)
     await page.getByTestId('start-over').click()
     await expectPrice(page, (await answerFor(request)).price)
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/mortgage$/)
     await page.getByTestId('note-action').click()
     await expectPrice(page, before)
   })

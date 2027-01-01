@@ -1,8 +1,18 @@
-# Mortgage Affordability Calculator
+# FinCast
 
-How much house can you afford in the US, and what is holding the price down?
+Calculators for money decisions that take years to play out, in one design and with one math library.
 
-![A map of every price a buyer could reach: income runs across, savings run up, and each color is the rule that decides there](app/opengraph-image.png)
+| Page | What it answers |
+|---|---|
+| `/` | A card for each calculator, with an example to try |
+| `/mortgage` | How much house can you afford in the US, and what is holding the price down? |
+| `/growth` | What do the same savings become under two sets of assumptions? |
+
+[DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) describes the design, and how to add a calculator.
+
+## The mortgage calculator
+
+![A map of every price a buyer could reach: income runs across, savings run up, and each color is the rule that decides there](app/%28mortgage%29/mortgage/opengraph-image.png)
 
 - **The answer, with its reason.** The highest price, and the rule that sets it: income, cash or a loan limit. Then what would raise it most.
 - **Six ways to pay.** Conventional, FHA, VA, USDA, jumbo and all cash, each with its own rates, insurance, fees and limits.
@@ -92,7 +102,7 @@ application at a time from the published rules, and a brute-force solver in Pyth
 shares any code with the engine. `FC_SEED=7 npm test` tries other random buyers, and `FC_SCALE=20 npm test` tries 20 times
 as many.
 
-After a change to `components/`, `engine/`, `data/`, `app/globals.css` or `mcp/view/`, run `npm run mcp:view` to rebuild the
+After a change to `components/calculator/`, `components/charts/`, `engine/`, `data/`, `app/globals.css` or `mcp/view/`, run `npm run mcp:view` to rebuild the
 chat view. A test fails if you forget.
 
 ## What it leaves out

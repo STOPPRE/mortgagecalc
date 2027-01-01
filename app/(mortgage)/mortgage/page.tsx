@@ -7,7 +7,7 @@ export const dynamic = 'force-static'
 /** Asks for them while the page's own scripts are still on their way. A preload link would do, but Safari then asks twice. */
 const askEarly = `window.marketNow=fetch('/api/rates').then(function(r){return r.ok?r.json():null}).catch(function(){return null})`
 
-export default async function Home() {
+export default async function Mortgage() {
   // Next loads this file even to hand out the finished page. The places take a second, so they are only loaded to make it.
   const { getArea, STATES, SURVEY_YEARS } = await import('@/server/places')
   return (

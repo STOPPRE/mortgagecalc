@@ -242,6 +242,8 @@ test('the lights stay on the states at any size, before the map is drawn again',
 test('a page about to be printed fetches its map', async ({ page }) => {
   await open(page)
   await expect(page.getByTestId('night-map').locator('canvas')).toHaveCount(0)
+  // React marks its boxes a moment before the page listens for anything.
+  await page.waitForFunction(() => 'awake' in document.documentElement.dataset)
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')))
   await expect(page.getByTestId('night-map').locator('canvas')).toBeAttached()
   expect(await page.evaluate(() => scrollY)).toBe(0)

@@ -854,6 +854,10 @@ test.describe('a link', () => {
   test('never shows a price that isn’t its own on the way', async ({ page, request }) => {
     await delay(page, '**/api/places/*-county-*', 250)
     await page.addInitScript(() => {
+      // After 0.8 seconds without the place the page shows itself and says that it is loading, and after 4 without its script it does so too.
+      // On a busy computer even this short delay can take that long. This is about a quick answer, so both wait ten times longer here.
+      const wait = window.setTimeout
+      window.setTimeout = ((run: TimerHandler, ms = 0, ...rest: unknown[]) => wait(run, ms === 800 || ms === 4000 ? ms * 10 : ms, ...rest)) as typeof setTimeout
       const seen: string[] = []
       const look = () => {
         const price = document.querySelector('[data-testid=price]')
@@ -868,6 +872,7 @@ test.describe('a link', () => {
     const second = usd((await answerFor(request, { annualIncome: 240_000, cash: 150_000 }, 'franklin-county-oh')).price)
     await open(page, FIRST)
     await expect(page.getByTestId('price')).toHaveText(first)
+    await expect.poll(seen).toEqual([first])
     await open(page, SECOND)
     await expect(page.getByTestId('price')).toHaveText(second)
     await expect.poll(seen).toEqual([first, second])

@@ -12,13 +12,20 @@ export function useWidth(ref: RefObject<HTMLElement | null>, guess: number, pape
     const el = ref.current
     if (!el) return
     let printing = false
+    let closed = !el.getBoundingClientRect().width
     // A part that is closed has no width. It keeps the last one until it opens.
     const read = () => { const { width } = el.getBoundingClientRect(); if (!printing && width) setWidth(Math.max(200, Math.round(width))) }
     // The browser lays the page out for paper as soon as this returns.
     const print = () => { printing = true; flushSync(() => setWidth(paper)) }
     const done = () => { printing = false; read() }
     read()
-    const watch = new ResizeObserver(read)
+    // A part that opens is measured and drawn again before anyone sees it, or it would show the old width for a moment.
+    const watch = new ResizeObserver(() => {
+      const opens = closed && el.getBoundingClientRect().width > 0
+      closed = !el.getBoundingClientRect().width
+      if (opens) flushSync(read)
+      else read()
+    })
     watch.observe(el)
     addEventListener('beforeprint', print)
     // In case a browser never says that it is done: a page that is touched is back on a screen.

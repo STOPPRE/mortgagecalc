@@ -4,17 +4,18 @@
 
 @layer base {
   /*
-   * Daylight. Paper gets it too, whatever the screen shows. The neutral colors, gold, brick and blue are those of
-   * app/styles/atelier-tokens.css, written out because the chat view has only this file.
+   * Daylight: white. Paper gets it too, whatever the screen shows. Gold, brick and blue are those of app/styles/atelier-tokens.css,
+   * and the neutral colors those of app/styles/frame.css, written out because the chat view has only this file.
    */
   :root {
-    color-scheme: light;
-    --board: #ece8df;
-    --sheet: #f6f2e9;
+    /* Without `only`, Safari's Adaptive Dark Mode takes this for a page that has no dark look, and darkens it by itself. */
+    color-scheme: only light;
+    --board: #f1f4f6;
+    --sheet: #ffffff;
     --ink: #162e3d;
     --soft: #576260;
-    --line: #827b6f;
-    --rule: #cfc9bc;
+    --line: #6f7f89;
+    --rule: #d3dbe0;
 
     /* The calculator's own color. On the page, data-accent sets it: see components/suite/calculators.ts. */
     --accent: #305d78;
@@ -38,9 +39,9 @@
     --bad: #9c3429;
 
     /* Homes with their lights on and off, and a wall with a light behind it. */
-    --lit: #ead7a4;
+    --lit: #a67f2e;
     --unlit: #567386;
-    --lamp: #4b4a3f;
+    --lamp: #fbf0d0;
 
     --font-text: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
     --font-title: var(--font-cormorant), Georgia, serif;
@@ -79,8 +80,8 @@
       --bad: #f3afa2;
     }
 
-    /* The night section is always dusk. On paper only its map is. */
-    .night { @apply dusk; }
+    /* In the dark theme the section with the homes is a step away from the page. By day it is white like the rest, and only its map keeps its night. */
+    :root[data-theme='dark'] .night { @apply dusk; }
   }
 
   /* One step away from the page. */
@@ -96,6 +97,8 @@
     --accent: #a4c9e1;
     --focus: #ead7a4;
     --bad: #f3afa2;
+    --lit: #ead7a4;
+    --lamp: #4b4a3f;
   }
 
   html {
@@ -200,7 +203,6 @@
  * useWidth draws the charts for it.
  */
 @media print {
-  :root { --sheet: #ffffff; --board: #f3f1ec; }
   /* The accent of a dark screen would be too pale. */
   [data-accent] { --accent: var(--cash-ink) !important; }
   html {

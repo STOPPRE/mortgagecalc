@@ -5,7 +5,7 @@
 @media screen {
   :root {
     --sheet: var(--color-background-primary, #ffffff);
-    --board: var(--color-background-secondary, #ece8df);
+    --board: var(--color-background-secondary, #f1f4f6);
     --ink: var(--color-text-primary, #162e3d);
     --soft: var(--color-text-secondary, #576260);
   }

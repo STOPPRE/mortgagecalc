@@ -278,6 +278,32 @@ test.describe('the early or late calculator', () => {
   })
 })
 
+for (const device of ['light', 'dark'] as const) {
+  test(`light is white and dark is navy on every page, on a device set to ${device}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: device })
+    const looks = () => page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      page: getComputedStyle(document.body).backgroundColor,
+      // `only` keeps Safari's Adaptive Dark Mode from turning the light look into a dark one of its own. Engines write the words in either order.
+      scheme: getComputedStyle(document.documentElement).colorScheme.split(' ').sort().join(' '),
+      bar: [...new Set([...document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')].map((m) => m.content))],
+      // Sections as wide as the page. The mortgage page once had a dark one in the light look.
+      bands: [...new Set([...document.querySelectorAll('main section, main > *')].filter((e) => e.getBoundingClientRect().width >= innerWidth - 2)
+        .map((e) => getComputedStyle(e).backgroundColor).filter((c) => c !== 'rgba(0, 0, 0, 0)'))],
+    }))
+    const LIGHT = { theme: 'light', scheme: 'light only', page: 'rgb(255, 255, 255)', bar: ['#ffffff'] }
+    const DARK = { theme: 'dark', scheme: 'dark', page: 'rgb(13, 28, 39)', bar: ['#0d1c27'] }
+    for (const path of ['/', '/mortgage', '/growth', '/payoff', '/early-or-late']) {
+      await page.goto(path)
+      await expect.poll(looks, path).toMatchObject(device === 'light' ? LIGHT : DARK)
+      await page.getByTestId('theme').click()
+      await expect.poll(looks, `${path} after the switch`).toMatchObject(device === 'light' ? DARK : LIGHT)
+      if (device === 'dark') expect((await looks()).bands.filter((c) => c !== LIGHT.page), path).toEqual([])
+      await page.evaluate(() => localStorage.clear())
+    }
+  })
+}
+
 test('one choice of theme holds on every page', async ({ page }) => {
   await openHome(page)
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme)

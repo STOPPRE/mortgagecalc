@@ -40,7 +40,7 @@ export function About({ market, surveyYears }: { market: Market; surveyYears: st
       <section aria-labelledby="assistants" className="min-w-0" data-testid="assistants">
         <h2 id="assistants" className="title">Ask Claude to do this for you</h2>
         <p className="mt-2 max-w-[60ch] leading-relaxed">
-          Claude and other assistants can use this same calculator. In Claude, open Customize, then Connectors, choose “Add custom connector” and paste this address:
+          Claude and other assistants can use this same calculator, for now only with a Google account on our list. In Claude, open Customize, then Connectors, choose “Add custom connector”, paste this address and sign in:
         </p>
         <div className="mt-3 flex max-w-[34rem] rounded-[5px] border border-line bg-sheet">
           <code className="min-w-0 flex-1 select-all self-center px-3 py-2 text-[0.9375rem] [overflow-wrap:anywhere]" data-testid="mcp-address">

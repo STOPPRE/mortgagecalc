@@ -34,6 +34,8 @@ jobs:
       - name: Test
         env:
           BASE_URL: http://localhost:3200
+          # A built server lets nobody use the MCP server without a sign-in. Here the tests need no account.
+          MCP_OPEN: '1'
         run: |
           npx next start -p 3200 > server.log 2>&1 &
           curl --silent --retry 30 --retry-delay 1 --retry-all-errors --output /dev/null "$BASE_URL"

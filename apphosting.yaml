@@ -7,3 +7,13 @@ runConfig:
   concurrency: 80
   cpu: 1
   memoryMiB: 512
+
+# The sign-in for the MCP server. "The list for the MCP server" in README.md says how to make both. Without them nobody gets in.
+env:
+  - variable: MCP_SIGNING_SECRET
+    secret: mcp-signing-secret
+    availability: [RUNTIME]
+  # What the Firebase web app shows as its config. Browsers get it with the sign-in page, so it is public, not a secret.
+  - variable: FIREBASE_WEB_CONFIG
+    value: '{"apiKey":"AIzaSyDe5g1sZ0Y8rt9BrFuzbly9sVYJfW2VuPw","authDomain":"financial-calculators-2026.firebaseapp.com","projectId":"financial-calculators-2026","appId":"1:642071491463:web:f9047c04b912b3da7b9922"}'
+    availability: [RUNTIME]

@@ -72,6 +72,10 @@ Never call something done without a real check that passed. Never loosen a test 
   the focus from that moment as an event that isn't `isTrusted`. Selecting the box's text on that one would lose the first digit.
 - **A box whose text changes while someone is in it** (a place arrives, Back, an arrow key): the browser puts the cursor behind the
   new text, and what they type is glued to it. Every box needs `useSwapped` from `fields.tsx`.
+- **The address:** what a script puts there with `history.replaceState` or `pushState`, Next writes again a few milliseconds later, unless it
+  carries Next's own mark, and by then someone may have opened a link. So on the mortgage calculator's page only `write` in `use-numbers.ts`
+  does that. It leaves out the rest of what Next keeps in an entry. Next needs that after a `next/link`, so link to this page and away from
+  it with a plain `<a>`.
 - **A test's click is instant and perfectly still, a person's is neither.** While the button is down, the smallest move undoes a
   selection made by a script, and new digits then land in the middle of the old number. And if the page moves in that time, the
   click never arrives (`letGo`). `press` in `tests/e2e/inputs.spec.ts` clicks the way a hand does.

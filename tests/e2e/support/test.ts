@@ -18,7 +18,8 @@ export const test = base.extend<{ expected: RegExp[]; quiet: void; unfolded: boo
   quiet: [async ({ page, expected }, use) => {
     const errors: string[] = []
     // In development the server's own log shows up here too. A feed being down is handled, so it isn't an error.
-    const fine = [/Market data:/, ...expected]
+    // And React reports the notes that the small script in the page's head keeps in boxes someone typed in early. Any other difference it finds still counts.
+    const fine = [/Market data:/, /^A tree hydrated but some attributes(?!.*\n[-+] {2,}(?! |data-early=))/s, ...expected]
     page.on('console', (m) => { if (m.type() === 'error' && !fine.some((f) => f.test(m.text()))) errors.push(m.text()) })
     page.on('pageerror', (e) => errors.push(String(e)))
     await use()

@@ -125,7 +125,7 @@ and the page moves to them a moment later. It is set up for [Firebase App Hostin
 `mcp/view/contract.ts` is the public address. Start with `nvm use`: Firebase's tool, version 16, refuses to run on anything older than
 Node 22.
 
-**Only this calculator is in the project for now**, so its server runs with App Hosting's default account. That account can read, change
+**Only this calculator is in the project for now**, with the list for its MCP server, so its server runs with App Hosting's default account. That account can read, change
 and delete the databases, users and files of the whole project. Before an app with a database or user accounts moves in, every server there
 needs an account of its own. An app that stores files belongs in another project, because Google's role for these servers covers every
 storage bucket. A spend cap pauses every server in the project.
@@ -135,6 +135,46 @@ storage bucket. A spend cap pauses every server in the project.
 ```bash
 npx firebase-tools@16.0.1 apphosting:backends:create --project financial-calculators-2026 --backend afford-calc --primary-region us-central1 --root-dir / --runtime nodejs22 --non-interactive
 ```
+
+### The list for the MCP server
+
+The pages are open to everyone. `/api/mcp` is only for Google accounts on a list. An app such as Claude sends its owner to `/connect`, they
+sign in with Google and press Allow, and the server looks at the list again at every request. The code is in `server/access/`. The list is in
+the project's database and not in this repository, which is public:
+
+```bash
+gcloud auth application-default login                  # once
+node scripts/access.mjs list                           # who is on it, and what they connected
+node scripts/access.mjs allow someone@gmail.com
+node scripts/access.mjs remove someone@gmail.com       # every app they connected stops at once
+node scripts/access.mjs disconnect <connection>        # only one app
+```
+
+**Set it up once**, before the first deploy with it. Until all of it is there, a server online lets nobody use `/api/mcp`:
+
+1. Make the database, which no browser may read:
+
+   ```bash
+   npx firebase-tools@16.0.1 firestore:databases:create "(default)" --location us-central1 --project financial-calculators-2026
+   npx firebase-tools@16.0.1 deploy --only firestore:rules --project financial-calculators-2026
+   ```
+
+2. In the Firebase console under Authentication, turn on Google as a way to sign in, and add the site's address to the authorized domains.
+3. Under Project settings, add a web app. Put its config in `apphosting.yaml` as `FIREBASE_WEB_CONFIG`, in one line of JSON with `apiKey`,
+   `authDomain`, `projectId` and `appId`.
+4. Make the key that signs the tokens, with 32 characters or more, such as from `openssl rand -base64 48`, and let it give the backend
+   access. A new key signs everyone out of their apps.
+
+   ```bash
+   npx firebase-tools@16.0.1 apphosting:secrets:set mcp-signing-secret --project financial-calculators-2026
+   ```
+
+5. Put the first person on the list.
+
+Old sign-ins can be deleted by Firestore itself: add a time-to-live policy on `deleteAt` for `mcp_apps`, `mcp_pending`, `mcp_codes` and
+`mcp_grants`. Nothing depends on it.
+
+On your own computer `/api/mcp` is open with `npm run dev`. A built server needs `MCP_OPEN=1` for that. Never set it online.
 
 **To deploy** what is in this folder:
 

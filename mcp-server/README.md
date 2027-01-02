@@ -9,8 +9,8 @@ It runs two ways, with the same tools:
 
 | | Address | Good for |
 |---|---|---|
-| Web | `https://<your site>/api/mcp` | claude.ai, ChatGPT, anything remote. Nothing to install, no sign-in |
-| Local | `mcp-server/dist/index.js` | Claude Code or Claude Desktop on your own machine |
+| Web | `https://<your site>/api/mcp` | claude.ai, ChatGPT, anything remote. Nothing to install. You sign in with Google, and your account has to be on the list |
+| Local | `mcp-server/dist/index.js` | Claude Code or Claude Desktop on your own machine. No sign-in |
 
 ## Connect it
 
@@ -19,6 +19,8 @@ It runs two ways, with the same tools:
 ```bash
 claude mcp add --transport http mortgage https://<your site>/api/mcp
 ```
+
+Then type `/mcp` in Claude Code and sign in.
 
 **Claude Code, locally.** Build once from the project root, then add the file it makes:
 
@@ -40,7 +42,9 @@ claude mcp add --transport stdio mortgage -- node /absolute/path/to/mcp-server/d
 }
 ```
 
-**claude.ai.** Customize > Connectors > Add custom connector, then paste the web address.
+**claude.ai.** Customize > Connectors > Add custom connector, then paste the web address and sign in with Google.
+
+"The list for the MCP server" in the main README says who can sign in, and how to change that.
 
 The built file is self-contained: it needs Node 20 or newer and nothing else. It looks up this week's
 mortgage rates when it starts answering, and falls back to the ones it was built with if it can't.
@@ -104,7 +108,8 @@ The path to `dist/index.js` has not changed, so an existing setup only needs a r
 ## Limits
 
 These are estimates from published lending rules, local averages and our own work on public records, not a loan offer.
-It covers one-unit homes that the buyer will live in. It stores nothing.
+It covers one-unit homes that the buyer will live in. It stores nothing about what people ask. Online, it keeps who is
+allowed in and which apps they connected.
 
 This product uses FHFA data but is neither endorsed nor certified by FHFA. Home insurance follows a price index of the Bureau of Labor
 Statistics, and `get_housing_market_data` says when it was retrieved. BLS.gov cannot vouch for the data or analyses derived from these

@@ -56,7 +56,8 @@ async function answer(tool: Tool, input: Record<string, unknown>) {
 }
 
 export const createServer: McpServerFactory = () => {
-  const cache = { ttlMs: HOUR, cacheScope: 'public' as const }
+  // For the app that asked, not for caches on the way: online, only people on a list may have the answers.
+  const cache = { ttlMs: HOUR, cacheScope: 'private' as const }
   const server = new McpServer(
     { name: 'home-affordability', title: 'FinCast', version: '2.1.0' },
     {

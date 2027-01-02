@@ -4,7 +4,8 @@
 
 - **Name:** FinCast, a suite of financial calculators: a home page, mortgage affordability, investment growth, loan payoff and starting early or late so far
 - **Platform:** web (Next.js 16, React 19, Tailwind 3, TypeScript), plus an MCP server and a chat view built from the same code
-- **Backend:** none. The server only reads files in `data/` and two public feeds (CFPB rates, BLS insurance index)
+- **Backend:** the server reads files in `data/` and two public feeds (CFPB rates, BLS insurance index). Firestore and Firebase sign-in are only for who may use
+  the MCP server
 - **Hosting:** Firebase App Hosting, backend `afford-calc` in the project `financial-calculators-2026`. Only this calculator is in there for
   now. "Deploy" in `README.md` says what to do before another app joins. Settings in `.firebaserc`, `firebase.json` and `apphosting.yaml`
 - **This repo is public.** No personal details, no keys, no local paths, no data we aren't allowed to share
@@ -26,6 +27,8 @@ Never call something done without a real check that passed. Never loosen a test 
 - `engine/`: all the math, in plain TypeScript with no dependencies and no I/O. The page, the chat view, the API and the MCP
   tools all call it. Never work out a price, a payment or a limit anywhere else.
 - `server/`: places (from files) and market data. `createMarket({ now, fetch })` is the seam: tests pass their own clock and fetch.
+- `server/access/`: the sign-in for `/api/mcp`, for Google accounts on a list. `access.ts` has the rules and knows nothing of Firebase, `createAccess` is the seam for
+  tests. The list is in Firestore (`scripts/access.mjs`), never in this public repo. A server online without its settings is closed, not open.
 - `app/(suite)/`: the home page and every calculator in the shared design. `components/suite/` has the shared parts, `components/growth/`, `components/payoff/`, `components/start/` and
   `components/home/` the pages. `DESIGN_SYSTEM.md` says how it looks and how to add a calculator. No Tailwind here.
 - `app/(mortgage)/`: the mortgage page at `/mortgage`, in the same design but with its own layout and Tailwind. `app/styles/frame.css` is what it shares with the rest. Links from when it lived at `/` are
@@ -88,6 +91,9 @@ Never call something done without a real check that passed. Never loosen a test 
   `Intl.NumberFormat` both its smallest and its largest number of decimals.
 - "Today" is the date on the US East Coast (`usDay`). The rate table already holds next week's row, which starts on its Monday.
 - The BLS feed allows 25 calls a day. "The insurance index is not usable" in the log only means today's are used up.
+
+- **Firebase's sign-in window** needs `apis.google.com`, and Firebase's emulators need Java. So no test here signs in with Google: after a change to
+  `components/connect/`, connect once for real.
 
 ## Rules for data
 

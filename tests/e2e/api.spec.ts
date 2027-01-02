@@ -42,7 +42,27 @@ test('the first address still takes the old fields', async ({ request }) => {
   for (const bad of [{ ...old, annualIncome: 'abc' }, { ...old, monthlyDebts: -1 }, {}, null, [], 'text']) expect((await request.post('/api/calculate', { data: bad as object })).status(), JSON.stringify(bad)).toBe(400)
 })
 
+test('the page that connects an assistant says so when nobody asked for it, and no other site can frame it', async ({ page }) => {
+  const answer = (await page.goto('/connect'))!
+  expect(answer.headers()['content-security-policy']).toContain("frame-ancestors 'none'")
+  await expect(page.getByTestId('connect-notice')).toBeVisible()
+})
+
+test('a server with a sign-in says where it is', async ({ request }) => {
+  const answer = await request.post('/api/mcp', { data: {} })
+  test.skip(answer.status() !== 401, 'This server is open.')
+  const document = /resource_metadata="([^"]+)"/.exec(answer.headers()['www-authenticate'])![1]
+  const { resource, authorization_servers: [issuer] } = await (await request.get(new URL(document).pathname)).json()
+  expect(resource).toBe(`${SITE}/api/mcp`)
+  expect(issuer).toBe(SITE)
+  expect((await (await request.get('/.well-known/oauth-authorization-server')).json()).issuer).toBe(SITE)
+})
+
 test.describe('for agents', () => {
+  test.beforeEach(async ({ request }) => {
+    test.skip((await request.post('/api/mcp', { data: {} })).status() === 401, 'This server needs a sign-in.')
+  })
+
   test('only pages from chat apps and this site may call it', async ({ request }) => {
     const call = (origin?: string) => request.post('/api/mcp', {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(origin ? { Origin: origin } : {}) },

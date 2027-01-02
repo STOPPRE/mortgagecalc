@@ -299,6 +299,80 @@ html[data-restoring] .restorable {
   margin-top: 20px;
 }
 
+/* ---------- Signing in to connect an assistant ---------- */
+
+.connect {
+  max-width: 520px;
+  margin: clamp(36px, 7vw, 84px) auto;
+}
+
+.connect h1 {
+  margin: 14px 0 16px;
+  font: 400 clamp(40px, 9vw, 58px) / 0.98 var(--font-editorial);
+  letter-spacing: -0.03em;
+}
+
+.connect h1 span,
+.connect h1 em {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.connect h1 em {
+  color: var(--accent);
+}
+
+.connect-card {
+  margin-top: 24px;
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid var(--vg-line);
+  border-radius: var(--vg-radius-card);
+  background: var(--vg-surface);
+  font: var(--text-body);
+}
+
+.connect-card p + p {
+  margin-top: 12px;
+}
+
+.connect-card strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.connect-note {
+  color: var(--vg-muted);
+  font: var(--text-small);
+}
+
+.connect-who {
+  padding-top: 16px;
+  border-top: 1px solid var(--vg-line);
+}
+
+.connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 20px;
+}
+
+.connect-actions .button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.connect-status {
+  min-height: 21px;
+  margin-top: 14px;
+  font: var(--text-small);
+}
+
+.connect-status[data-error] {
+  color: var(--vg-status-error);
+}
+
 .calc-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

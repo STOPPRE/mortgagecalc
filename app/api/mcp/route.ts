@@ -1,8 +1,9 @@
 import { createMcpHandler, originValidationResponse } from '@modelcontextprotocol/server'
 import { createServer } from '@/mcp/server'
 import { SITE } from '@/mcp/view/contract'
+import { door } from '@/server/access'
 
-/** The MCP server over HTTP. Open to all: it only does math on public data and stores nothing. */
+/** The MCP server over HTTP, for people on the list (server/access/). It only does math on public data. */
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
@@ -43,11 +44,15 @@ function calls(body: string): number {
 async function serve(request: Request): Promise<Response> {
   const stranger = originValidationResponse(request, ORIGINS)
   if (stranger) return stranger
-  if (request.method !== 'POST') return handler.fetch(request)
+  const guard = await door()
+  if (guard === 'closed') return refuse(503, 'Sign-in isn’t set up on this server, so nobody can use it yet.')
+  const authInfo = guard === 'open' ? undefined : await guard.access.check(request)
+  if (authInfo instanceof Response) return authInfo
+  if (request.method !== 'POST') return handler.fetch(request, { authInfo })
   const body = await read(request)
   if (body === null) return refuse(413, 'The request is too large.')
   if (calls(body) > MOST_CALLS) return refuse(400, `Send at most ${MOST_CALLS} calls at once.`)
-  return handler.fetch(new Request(request, { body }))
+  return handler.fetch(new Request(request, { body }), { authInfo })
 }
 
 export { serve as GET, serve as POST, serve as DELETE }

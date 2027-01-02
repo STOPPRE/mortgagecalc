@@ -18,6 +18,26 @@ interface Props {
   onStartOver: () => void
 }
 
+/**
+ * Scrolls to a part of the page and sees to it that it gets there. When the page grows on the way, because a chart further down is drawn by then, Safari
+ * stops wherever it is. So whenever the page stands still short of it, this goes on. Anything the person does themselves ends it.
+ */
+function jumpTo(target: HTMLElement) {
+  const go = () => target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  const signs = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+  const end = () => { clearInterval(watch); signs.forEach((sign) => removeEventListener(sign, end, true)) }
+  let [at, tries] = [scrollY, 0]
+  const watch = setInterval(() => {
+    if (scrollY !== at) { at = scrollY; return }
+    const left = target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop)
+    const atTheEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+    if (Math.abs(left) < 2 || (left > 0 && atTheEnd) || ++tries > 5) return end()
+    go()
+  }, 150)
+  signs.forEach((sign) => addEventListener(sign, end, { capture: true, passive: true }))
+  go()
+}
+
 export function Header({ market, hash, missing, link, onStartOver }: Props) {
   /** The link that was copied, or false when the browser wouldn't. */
   const [copied, setCopied] = useState<string | false | null>(null)
@@ -31,7 +51,7 @@ export function Header({ market, hash, missing, link, onStartOver }: Props) {
     const target = document.getElementById('sources')
     if (!target || e.metaKey || e.ctrlKey || e.shiftKey) return
     e.preventDefault()
-    target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    jumpTo(target)
     target.focus({ preventScroll: true })
   }
   const presses = useRef(0)

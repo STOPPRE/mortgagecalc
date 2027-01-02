@@ -374,6 +374,36 @@ test.describe('the link', () => {
     expect(new URL(page.url()).hash).toBe('#income=150000')
   })
 
+  /** Stops the page on its way down, as Safari does by itself when the page gets longer meanwhile. With `turned`, someone turns the mouse wheel then. */
+  const stopOnTheWay = (page: Page, turned = false) => page.evaluate((turned) => new Promise<number>((done) => {
+    const look = () => {
+      if (scrollY < 1_000) return requestAnimationFrame(look)
+      scrollTo({ top: scrollY, behavior: 'instant' })
+      if (turned) dispatchEvent(new WheelEvent('wheel'))
+      done(scrollY)
+    }
+    look()
+  }), turned)
+
+  test('to the sources arrives, even when the browser stops on the way', async ({ page }) => {
+    await open(page, 'income=150000')
+    const stopped = stopOnTheWay(page)
+    await page.getByTestId('rate-label').click()
+    await stopped
+    await expect(page.locator('#sources')).toBeInViewport()
+  })
+
+  test('to the sources ends when someone scrolls by themselves', async ({ page }) => {
+    await open(page, 'income=150000')
+    const stopped = stopOnTheWay(page, true)
+    await page.getByTestId('rate-label').click()
+    const there = await stopped
+    await page.waitForTimeout(1_000)
+    // The page can get a little longer above this spot meanwhile.
+    expect(Math.abs(await page.evaluate(() => scrollY) - there)).toBeLessThan(300)
+    await expect(page.locator('#sources')).not.toBeInViewport()
+  })
+
   test('starts over when asked, and can take that back', async ({ page, request }) => {
     await open(page, 'income=150000&place=austin-tx')
     const before = await shownPrice(page)

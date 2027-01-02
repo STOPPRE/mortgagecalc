@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1]
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -37,5 +37,4 @@ jobs:
         run: |
           npx next start -p 3200 > server.log 2>&1 &
           curl --silent --retry 30 --retry-delay 1 --retry-all-errors --output /dev/null "$BASE_URL"
-          for i in 1 2 3; do (yes > /dev/null &); done
-          ENGINE=webkit npx playwright test jump-probe --project=safari --trace off --repeat-each=40
+          npm run test:safari -- --trace off --shard ${{ matrix.part }}/3

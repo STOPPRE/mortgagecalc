@@ -63,6 +63,8 @@ Never call something done without a real check that passed. Never loosen a test 
 - **Safari:** a finger's `click` says it came from a mouse, so remember the type from `pointerdown`. But never call
   `preventDefault()` there: Safari then sends no click at all, and the tap does nothing. Anything laid out past the right edge,
   even for one frame, leaves the page scrolling sideways.
+- **Safari ends a smooth scroll** wherever it is when the page gets longer on the way, as it does when a chart further down is drawn. So a jump down the
+  page looks whether it arrived (`jumpTo` in `Header.tsx`).
 - **Safari paints nothing** while scripts are still on their way until enough text is in sight, and text that was hidden when it was
   laid out never counts. Asking for the scroll position lays the page out, so `app/(mortgage)/layout.tsx` does that last. A test that hangs only in
   Safari's engine can mean a blank page: look at `performance.getEntriesByType('paint')` before you change the test.

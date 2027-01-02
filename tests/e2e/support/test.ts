@@ -5,7 +5,15 @@ import { DEFAULT_SCENARIO, evaluate, evaluateHome, parseMoney, placeOf, usd, typ
 import type { Market } from '@/server/market'
 
 /** Every test also fails if the page reports an error, unless it lists that error as expected. */
-export const test = base.extend<{ expected: RegExp[]; quiet: void }>({
+export const test = base.extend<{ expected: RegExp[]; quiet: void; unfolded: boolean; unfold: void }>({
+  /** The mortgage page with its parts open, as someone left them earlier in the same tab. On a phone the details stay closed. */
+  unfolded: [true, { option: true }],
+  unfold: [async ({ page, unfolded }, use) => {
+    if (unfolded) await page.addInitScript(() => {
+      try { sessionStorage.setItem('fincast.mortgage.open', JSON.stringify(['loans', 'map', 'history', ...(!/Android|iPhone/.test(navigator.userAgent) && innerWidth >= 768 ? ['details'] : [])])) } catch {}
+    })
+    await use()
+  }, { auto: true }],
   expected: [[], { option: true }],
   quiet: [async ({ page, expected }, use) => {
     const errors: string[] = []
@@ -20,13 +28,15 @@ export const test = base.extend<{ expected: RegExp[]; quiet: void }>({
 })
 export { expect }
 
-/** Opens the page, with a buyer's numbers in the address if given, and waits until it answers to clicks. */
-export async function open(page: Page, numbers = '') {
-  await page.goto(`/${numbers && `#${numbers}`}`)
+/** Opens the page, with a buyer's numbers in the address if given, and waits until it answers to clicks and has its place. Without `place` it doesn't wait for that. */
+export async function open(page: Page, numbers = '', { place = true } = {}) {
+  await page.goto(`/mortgage${numbers && `#${numbers}`}`)
   await page.waitForFunction(() => {
     const box = document.querySelector('[data-testid=income]')
     return box && Object.keys(box).some((k) => k.startsWith('__reactProps')) && !('restoring' in document.documentElement.dataset)
   })
+  // A busy computer can take longer for the place than the page waits for it. It shows US averages by then and says so, and those aren't the answer.
+  if (place) await expect(page.getByText('The place in this link is loading.')).toHaveCount(0, { timeout: 15_000 })
 }
 
 /** What the engine says for a buyer, with the rates and local costs the server is using right now. */

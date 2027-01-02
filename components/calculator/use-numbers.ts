@@ -168,7 +168,7 @@ export function useNumbers(startArea: Area) {
   }, [startArea, endTrip, goToLinked])
 
   useLayoutEffect(() => {
-    // The boxes answer by themselves from here on. See the script in app/layout.tsx.
+    // The boxes answer by themselves from here on. See the script in app/(mortgage)/layout.tsx.
     document.documentElement.dataset.awake = ''
     // On a slow connection the page is shown before this gets to read its link. That may be gone from the address by now, so the script has noted it down.
     // It goes back in right away, so that a reload finds it. From then on only the address counts, also when this runs again, as it does in `next dev`.

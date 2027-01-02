@@ -57,6 +57,8 @@ const HARD_TO_LABEL = [
 ]
 for (const width of [320, 390, 768, 1280]) {
   test(`prints no chart label on another, ${width} wide`, async ({ page }) => {
+    // So many pages take most of the usual time even on a computer that does nothing else.
+    test.slow()
     await page.setViewportSize({ width, height: 900 })
     for (const numbers of HARD_TO_LABEL) {
       await open(page, numbers)

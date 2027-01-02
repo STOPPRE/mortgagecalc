@@ -138,7 +138,7 @@ test('opens up to the loans and the bill, and hands over to the web page', async
   await expect(view.getByTestId('loans')).toHaveCount(0)
   const { modes, links } = await asked()
   expect(modes).toEqual(['fullscreen', 'inline'])
-  expect(links).toEqual([`${SITE}/#income=125000&place=travis-county-tx`])
+  expect(links).toEqual([`${SITE}/mortgage#income=125000&place=travis-county-tx`])
 })
 
 test.describe('in a chat app that', () => {

@@ -45,7 +45,7 @@ export const NightMapChart = memo(function NightMapChart(props: Props) {
       {map ? <Lights map={map} {...props} />
         : (
           <div className="no-print">
-            <h2 className="text-2xl font-medium">Where else your money goes</h2>
+            <h2 className="title">Where else your money goes</h2>
             <p className="mt-1.5 text-soft">{failed ? 'The map couldn’t load. Reload the page to try again.' : 'Turning on the lights…'}</p>
             <div className="mt-4 w-full" style={{ aspectRatio: '975 / 610' }} />
           </div>
@@ -122,7 +122,7 @@ function Lights({ map, scenario, rates, insuranceIndex, fips, states, onPick }: 
   return (
     <figure>
       <figcaption>
-        <h2 className="text-2xl font-medium" data-testid="map-title">
+        <h2 className="title" data-testid="map-title">
           {lit.total === 0 ? 'No lights are on yet' : `About ${homes(lit.total)} homes across the country are within reach`}
         </h2>
         <p className="mt-1.5 max-w-[70ch] leading-relaxed text-soft">

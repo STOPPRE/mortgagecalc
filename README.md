@@ -1,15 +1,27 @@
-# Mortgage Affordability Calculator
+# FinCast
 
-How much house can you afford in the US, and what is holding the price down?
+Calculators for money decisions that take years to play out, in one design and with one math library.
 
-![A map of every price a buyer could reach: income runs across, savings run up, and each color is the rule that decides there](app/opengraph-image.png)
+| Page | What it answers |
+|---|---|
+| `/` | A card for each calculator, with an example to try |
+| `/mortgage` | How much house can you afford in the US, and what is holding the price down? |
+| `/growth` | What do the same savings become under two sets of assumptions? |
+| `/payoff` | When does a loan end, what does it cost, and what does paying extra save? |
+| `/early-or-late` | Who ends with more: someone who invests early and stops, or someone who starts later and keeps going? |
+
+[DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) describes the design, and how to add a calculator.
+
+## The mortgage calculator
+
+![A map of every price a buyer could reach: income runs across, savings run up, and each color is the rule that decides there](app/%28mortgage%29/mortgage/opengraph-image.png)
 
 - **The answer, with its reason.** The highest price, and the rule that sets it: income, cash or a loan limit. Then what would raise it most.
 - **Six ways to pay.** Conventional, FHA, VA, USDA, jumbo and all cash, each with its own rates, insurance, fees and limits.
 - **Your place.** Property tax, insurance, loan limits and closing costs for any US county, city or ZIP code.
 - **A home you found.** Whether it fits, and if not, how much income, cash or debt it would take.
 - **This week's mortgage rate**, or the one you were quoted.
-- **For AI agents too.** The same math as an MCP server with six tools, and a live chart in chat apps that can show one. See [mcp-server/README.md](mcp-server/README.md).
+- **For AI agents too.** The same math as an MCP server with nine tools for all four calculators, and a live mortgage chart in chat apps that can show one. See [mcp-server/README.md](mcp-server/README.md).
 
 ## Run it
 
@@ -85,14 +97,15 @@ npm run test:safari      # the same in Safari's engine
 npm run test:reference   # the solver against a separate brute-force one in Python
 ```
 
-The first time, `npx playwright install chromium webkit` gets the browsers.
+The first time, `npx playwright install chromium webkit` gets the browsers. On GitHub, every pull request also runs the
+browser tests in Safari's engine, on a Mac (`.github/workflows/safari.yml`).
 
 The engine is checked in two independent ways: a stand-in loan officer (`tests/unit/helpers/lender.ts`) that decides one
 application at a time from the published rules, and a brute-force solver in Python (`tests/reference/reference.py`). Neither
 shares any code with the engine. `FC_SEED=7 npm test` tries other random buyers, and `FC_SCALE=20 npm test` tries 20 times
 as many.
 
-After a change to `components/`, `engine/`, `data/`, `app/globals.css` or `mcp/view/`, run `npm run mcp:view` to rebuild the
+After a change to `components/calculator/`, `components/charts/`, `engine/`, `data/`, `app/globals.css` or `mcp/view/`, run `npm run mcp:view` to rebuild the
 chat view. A test fails if you forget.
 
 `verification/` holds a few click-through flows for a page checker that isn't in this repository. The tests above don't need it.

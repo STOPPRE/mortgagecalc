@@ -9,28 +9,35 @@ import { methodology, programGuide } from './guides'
 import { PROGRAMS } from './inputs'
 import type { Tool } from './tool'
 import { compareScenarios } from './tools/compare-scenarios'
+import { compareStartAges } from './tools/compare-start-ages'
 import { estimateAffordability } from './tools/estimate-affordability'
 import { evaluateHome } from './tools/evaluate-home'
 import { findAffordablePlaces } from './tools/find-affordable-places'
 import { getHousingMarketData } from './tools/get-housing-market-data'
+import { planLoanPayoff } from './tools/plan-loan-payoff'
+import { projectGrowth } from './tools/project-growth'
 import { projectLoan } from './tools/project-loan'
 import { VIEW_KEY, VIEW_URI } from './view/contract'
 import { viewPage } from './view/page'
 
 export const TOOLS = [
   estimateAffordability, evaluateHome, compareScenarios, findAffordablePlaces, projectLoan, getHousingMarketData,
+  projectGrowth, planLoanPayoff, compareStartAges,
 ] as unknown as Tool[]
 
 const HOUR = 3_600_000
-const INSTRUCTIONS = `US home-buying math with this week's average mortgage rates, local property tax and insurance estimates, and ${RULES.loanLimits.year} loan limits.
+const INSTRUCTIONS = `FinCast: calculators for big money decisions. US home-buying math with this week's average mortgage rates, local property tax and insurance estimates, and ${RULES.loanLimits.year} loan limits.
 - "How much house can I afford?": estimate_affordability
 - One home at a known price, or the income needed for it: evaluate_home
 - Several homes, loans, terms or point offers: compare_scenarios
 - Where a budget goes far enough: find_affordable_places
-- An existing loan, extra payments, when mortgage insurance ends: project_loan
+- An existing mortgage, extra payments, when mortgage insurance ends: project_loan
 - The rates, taxes and limits themselves: get_housing_market_data
-Not covered: renting compared with buying, refinancing, selling costs, income tax, second homes, rentals, and multi-unit or manufactured homes. Say so instead of stretching a tool to fit.
-Percent fields take 6.5 for 6.5%. Every result lists what it assumed. Read mortgage://methodology for how the numbers are made.
+- What savings become, one plan or two: project_growth
+- Paying off a car, student or other loan: plan_loan_payoff
+- Investing early and stopping, or starting late: compare_start_ages
+Not covered: renting compared with buying, refinancing, selling costs, income tax, investment taxes and fees, second homes, rentals, and multi-unit or manufactured homes. Say so instead of stretching a tool to fit.
+Percent fields take 6.5 for 6.5%. Every result lists what it assumed. Read mortgage://methodology for how the home-buying numbers are made.
 ${RULES.loanLimits.notice} Home insurance follows a price index of the Bureau of Labor Statistics; get_housing_market_data says when it was retrieved. ${INSURANCE_INDEX.notice}`
 
 /** Runs a tool and turns whatever happens into an answer an agent can act on. */
@@ -51,7 +58,7 @@ async function answer(tool: Tool, input: Record<string, unknown>) {
 export const createServer: McpServerFactory = () => {
   const cache = { ttlMs: HOUR, cacheScope: 'public' as const }
   const server = new McpServer(
-    { name: 'home-affordability', title: 'Home Affordability', version: '2.0.0' },
+    { name: 'home-affordability', title: 'FinCast', version: '2.1.0' },
     {
       instructions: INSTRUCTIONS,
       capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false } },

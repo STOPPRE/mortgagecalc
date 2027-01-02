@@ -36,25 +36,25 @@ export function About({ market, surveyYears }: { market: Market; surveyYears: st
   ]
 
   return (
-    <div className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-12 px-5 pt-14 sm:px-10 lg:grid-cols-2">
+    <div className="mt-14 grid gap-x-16 gap-y-12 border-t border-rule pt-10 lg:mt-20 lg:grid-cols-2 lg:pt-14">
       <section aria-labelledby="assistants" className="min-w-0" data-testid="assistants">
-        <h2 id="assistants" className="text-2xl font-medium">Ask Claude to do this for you</h2>
+        <h2 id="assistants" className="title">Ask Claude to do this for you</h2>
         <p className="mt-2 max-w-[60ch] leading-relaxed">
           Claude and other assistants can use this same calculator. In Claude, open Customize, then Connectors, choose “Add custom connector” and paste this address:
         </p>
-        <div className="mt-3 flex max-w-[34rem] border border-ink bg-sheet">
+        <div className="mt-3 flex max-w-[34rem] rounded-[5px] border border-line bg-sheet">
           <code className="min-w-0 flex-1 select-all self-center px-3 py-2 text-[0.9375rem] [overflow-wrap:anywhere]" data-testid="mcp-address">
             {/* On a phone it takes two lines, split where an address has its joints. */}
             {address.split(/(?<![:/])(?=[./])/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}
           </code>
-          <button type="button" className="min-h-11 border-l border-ink px-4 font-medium hover:bg-ink hover:text-sheet" onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>
+          <button type="button" className="min-h-11 border-l border-line px-4 font-medium text-accent hover:bg-board" onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>
             {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
         <h3 className="mt-6 font-medium">Then ask things like</h3>
-        <ul className="mt-2 max-w-[60ch] space-y-2.5">{ASK.map((q) => <li key={q} className="border-l-2 border-ink pl-3.5 leading-snug">{q}</li>)}</ul>
+        <ul className="mt-2 max-w-[60ch] space-y-2.5">{ASK.map((q) => <li key={q} className="border-l-2 border-accent pl-3.5 leading-snug">{q}</li>)}</ul>
 
-        <h2 className="mt-12 text-2xl font-medium">What this leaves out</h2>
+        <h2 className="mt-12 title">What this leaves out</h2>
         <p className="mt-2 max-w-[60ch] leading-relaxed">
           Upkeep, flood insurance, owner’s title insurance (which is optional), special assessments, income tax effects, county income limits and each lender’s own extra rules. It covers one-unit homes you would live in, not rentals, two-to-four-unit homes or manufactured homes.
         </p>
@@ -62,11 +62,11 @@ export function About({ market, surveyYears }: { market: Market; surveyYears: st
         <p className="mt-3 max-w-[60ch] leading-relaxed">Your income, debts and savings never leave this browser. Only what you type in the place box is looked up.</p>
       </section>
       <section aria-labelledby="sources" className="min-w-0">
-        <h2 id="sources" tabIndex={-1} className="scroll-mt-6 text-2xl font-medium focus:outline-none">Where the numbers come from</h2>
+        <h2 id="sources" tabIndex={-1} className="scroll-mt-6 title focus:outline-none">Where the numbers come from</h2>
         <p className="mt-2 max-w-[60ch] leading-relaxed">{RULES.loanLimits.notice}</p>
         <dl className="mt-3">
           {from.map(([name, text]) => (
-            <div key={name} className="grid gap-x-6 border-t border-line py-3 sm:grid-cols-[9rem_1fr]">
+            <div key={name} className="grid gap-x-6 border-t border-rule py-3 sm:grid-cols-[9rem_1fr]">
               <dt className="font-medium">{name}</dt>
               <dd className="leading-relaxed">{text}</dd>
             </div>

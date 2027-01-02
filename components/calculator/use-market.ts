@@ -4,7 +4,7 @@ import type { Market } from '@/server/market'
 import { findPlaces } from './places'
 
 declare global {
-  /** The server's answer to the question in app/page.tsx. Null if there is none. */
+  /** The server's answer to the question in app/(mortgage)/mortgage/page.tsx. Null if there is none. */
   interface Window { marketNow?: Promise<Market | null> }
 }
 

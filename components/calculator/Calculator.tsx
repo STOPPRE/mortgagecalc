@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { accentOf } from '@/components/suite/calculators'
 import { usd, type Area } from '@/engine'
 import type { Market } from '@/server/market'
 import { NightMapChart } from '../charts/NightMapChart'
@@ -10,6 +11,7 @@ import { About } from './About'
 import { Bill } from './Bill'
 import { Details } from './Details'
 import { Awake } from './fields'
+import { Fold } from './Fold'
 import { Header } from './Header'
 import { Headline } from './Headline'
 import { History } from './History'
@@ -40,43 +42,63 @@ export function Calculator({ stored, startArea, states, surveyYears }: Props) {
 
   return (
     <Awake value={awake}>
-      <Header market={market} hash={hashOf(now)} missing={now.wanted !== undefined} link={link} onStartOver={startOver} />
-      <main className="pb-28 pt-4">
-        <section aria-label="Your price" className="sheet border border-ink bg-sheet sm:p-8 lg:p-10">
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
-            <Headline quiet scenario={scenario} answer={answer} words={words} where={<PlacePicker area={area} onPick={pick} />} onChange={change} />
-            <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <RoofChart {...chart} onMove={move} />
+      <div className="page" data-accent={accentOf('mortgage')}>
+        <Header market={market} hash={hashOf(now)} missing={now.wanted !== undefined} link={link} onStartOver={startOver} />
+        <main className="pb-24">
+          <section aria-label="Your price" className="pt-7 lg:pt-10">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3">
+              <h1 className="headline">How much house <em>can you afford?</em></h1>
+              <p className="no-print text-[0.9375rem] text-soft">Change any underlined number, or drag the house.</p>
             </div>
-            <div><Moves levers={levers} scenario={later.scenario} said={words.cautions} onApply={apply} /></div>
-          </div>
-          <div className="mt-10"><Details scenario={scenario} area={area} market={market} best={answer.best} onChange={change} /></div>
-        </section>
-
-        <section aria-label="Homes and loans" className="sheet mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-12 border border-ink bg-sheet sm:p-8 lg:grid-cols-2 lg:p-10">
-          <HomeCheck scenario={later.scenario} area={later.area} place={laterPlace} rates={rates} price={homePrice} onPrice={setHomePrice} onApply={apply} />
-          <Loans answer={laterAnswer} scenario={later.scenario} onChoose={choose} />
-        </section>
-
-        <section aria-label="Homes within reach" className="night mt-14 bg-sheet py-12 lg:py-16">
-          <div className="mx-auto max-w-[84rem] space-y-16 px-5 sm:px-10">
-            <Street area={later.area} price={laterPrice} />
-            <NightMapChart scenario={later.scenario} rates={rates} insuranceIndex={market.insuranceIndex} fips={later.area.fips} states={states} onPick={moveTo} />
-          </div>
-        </section>
-
-        {billed?.position && (
-          <section aria-label="Over time" className="sheet mt-14 space-y-16 border border-ink bg-sheet sm:p-8 lg:p-10">
-            <Bill position={billed.position} loanName={billed.name} termYears={later.scenario.termYears} extra={extra} rise={rise} onChange={setBill} />
-            {laterPrice > 0 && <History scenario={later.scenario} place={laterPlace} rates={rates} answer={laterAnswer} />}
+            <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-8 lg:mt-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+              <Headline quiet scenario={scenario} answer={answer} words={words} where={<PlacePicker area={area} onPick={pick} />} onChange={change} />
+              <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                <RoofChart {...chart} onMove={move} />
+              </div>
+              <div><Moves levers={levers} scenario={later.scenario} said={words.cautions} onApply={apply} /></div>
+            </div>
+            <div className="mt-10"><Details folded scenario={scenario} area={area} market={market} best={answer.best} onChange={change} /></div>
+            <div className="-mt-px">
+              <Fold id="loans" name="Loan types" hint={laterAnswer.best && later.scenario.program === 'best' ? `${laterAnswer.best.name} reaches furthest. Compare them all` : 'How far each one goes'}>
+                <Loans answer={laterAnswer} scenario={later.scenario} onChoose={choose} />
+              </Fold>
+            </div>
           </section>
-        )}
-        <About market={market} surveyYears={surveyYears} />
-      </main>
+
+          <div className="mt-14 lg:mt-20">
+            <HomeCheck wide scenario={later.scenario} area={later.area} place={laterPlace} rates={rates} price={homePrice} onPrice={setHomePrice} onApply={apply} />
+          </div>
+
+          <section aria-label="Homes within reach" className="night full mt-14 bg-sheet py-12 lg:mt-20 lg:py-16">
+            <div className="page">
+              <Street area={later.area} price={laterPrice} />
+              <div className="mt-12">
+                <Fold id="map" name="The rest of the country" hint="Where else this price would go, county by county">
+                  <NightMapChart scenario={later.scenario} rates={rates} insuranceIndex={market.insuranceIndex} fips={later.area.fips} states={states} onPick={moveTo} />
+                </Fold>
+              </div>
+            </div>
+          </section>
+
+          {billed?.position && (
+            <section aria-label="Over time" className="mt-14 lg:mt-20">
+              <Bill position={billed.position} loanName={billed.name} termYears={later.scenario.termYears} extra={extra} rise={rise} onChange={setBill} />
+              {laterPrice > 0 && (
+                <div className="mt-12">
+                  <Fold id="history" name="Past rates" hint="What this buyer could have paid in every month since 1986">
+                    <History scenario={later.scenario} place={laterPlace} rates={rates} answer={laterAnswer} />
+                  </Fold>
+                </div>
+              )}
+            </section>
+          )}
+          <About market={market} surveyYears={surveyYears} />
+        </main>
+      </div>
       <Spoken text={price > 0 ? `Highest price ${usd(price)}. ${words.title}.` : `${words.title}.`} numbers={now} />
       <div role="status" className="no-print pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-center gap-2 p-3">
         {notes.map(({ key, text, action, run, close }) => (
-          <div key={key} className="pointer-events-auto flex max-w-full items-center gap-1 border border-sheet bg-ink pl-4 text-sheet" data-testid="note">
+          <div key={key} className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[5px] border border-sheet bg-ink pl-4 text-sheet" data-testid="note">
             <span className="min-w-0 py-2 leading-snug [overflow-wrap:anywhere]">{text}</span>
             {action && <button type="button" className="min-h-11 shrink-0 px-3 font-semibold underline underline-offset-4" onClick={() => { close(); run?.() }} data-testid="note-action">{action}</button>}
             <button type="button" className="grid h-11 w-11 shrink-0 place-items-center" aria-label="Close" onClick={close}>

@@ -25,7 +25,7 @@ describe('the bundled stdio server', () => {
 
   it('runs from one file, away from the project, with every tool', async () => {
     const { tools } = await client.listTools()
-    expect(tools.map((t) => t.name).sort()).toEqual(['compare_scenarios', 'estimate_affordability', 'evaluate_home', 'find_affordable_places', 'get_housing_market_data', 'project_loan'])
+    expect(tools.map((t) => t.name).sort()).toEqual(['compare_scenarios', 'compare_start_ages', 'estimate_affordability', 'evaluate_home', 'find_affordable_places', 'get_housing_market_data', 'plan_loan_payoff', 'project_growth', 'project_loan'])
   })
 
   it('answers with the place data it carries inside', async () => {

@@ -49,7 +49,7 @@ function kept(state: Record<string, unknown> | null | undefined): Kept | null {
 }
 
 const open = (url: string) => { app.openLink({ url }).catch(() => {}) }
-const openSite = (numbers: string) => open(`${SITE}/${numbers && `#${numbers}`}`)
+const openSite = (numbers: string) => open(`${SITE}/mortgage${numbers && `#${numbers}`}`)
 
 function draw() {
   root.render(

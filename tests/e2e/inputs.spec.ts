@@ -282,7 +282,7 @@ test.describe('the place box', () => {
   test('is selected when a place comes while someone is in it, for the next one to replace', async ({ page }) => {
     // The cursor was left behind the new name, and "Tulsa, OK33139" is nowhere.
     await delay(page, '**/api/places/tulsa-ok', 1_800)
-    await open(page, 'income=95000&place=tulsa-ok')
+    await open(page, 'income=95000&place=tulsa-ok', { place: false })
     const box = page.getByTestId('place')
     await expect(box).toHaveValue('the United States')
     await type(page, 'place', '')
@@ -702,7 +702,7 @@ test.describe('a link', () => {
     await expect(page.getByTestId('income')).toHaveValue('$90,000')
     await expect(page.getByTestId('home-price')).toHaveValue('')
     // What Copy link gives for the example is an address with nothing after the #.
-    await page.goto('/#')
+    await page.goto('/mortgage#')
     await expect(page.getByTestId('income')).toHaveValue('$110,000')
     await expectPrice(page, (await answerFor(request)).price)
   })
@@ -724,9 +724,9 @@ test.describe('a link', () => {
     await open(page, FIRST)
     const asked: string[] = []
     page.on('request', (r) => { if (r.url().includes('/api/')) asked.push(r.url()) })
-    await page.goto('/#income=95000&place=travis-county-tx')
+    await page.goto('/mortgage#income=95000&place=travis-county-tx')
     await expectPrice(page, (await answerFor(request, { annualIncome: 95_000 }, 'travis-county-tx')).price)
-    await page.goto('/#income=95000')
+    await page.goto('/mortgage#income=95000')
     await expectPrice(page, (await answerFor(request, { annualIncome: 95_000 })).price)
     expect(asked).toEqual([])
     expect(await restoring(page)).toBe(false)
@@ -836,7 +836,7 @@ test.describe('a link', () => {
 
   test('shows its numbers while its place is still on the way, and keeps what is typed meanwhile', async ({ page, request }) => {
     const letGo = await hold(page, '**/api/places/travis-county-tx')
-    await open(page, 'income=150000&place=travis-county-tx')
+    await open(page, 'income=150000&place=travis-county-tx', { place: false })
     await expect(page.getByTestId('income')).toHaveValue('$150,000')
     await expectPrice(page, (await answerFor(request, { annualIncome: 150_000 })).price)
     await expect(page.getByTestId('note')).toContainText('The place in this link is loading. These are US averages.')
@@ -854,6 +854,10 @@ test.describe('a link', () => {
   test('never shows a price that isn’t its own on the way', async ({ page, request }) => {
     await delay(page, '**/api/places/*-county-*', 250)
     await page.addInitScript(() => {
+      // After 0.8 seconds without the place the page shows itself and says that it is loading, and after 4 without its script it does so too.
+      // On a busy computer even this short delay can take that long. This is about a quick answer, so both wait ten times longer here.
+      const wait = window.setTimeout
+      window.setTimeout = ((run: TimerHandler, ms = 0, ...rest: unknown[]) => wait(run, ms === 800 || ms === 4000 ? ms * 10 : ms, ...rest)) as typeof setTimeout
       const seen: string[] = []
       const look = () => {
         const price = document.querySelector('[data-testid=price]')
@@ -868,6 +872,7 @@ test.describe('a link', () => {
     const second = usd((await answerFor(request, { annualIncome: 240_000, cash: 150_000 }, 'franklin-county-oh')).price)
     await open(page, FIRST)
     await expect(page.getByTestId('price')).toHaveText(first)
+    await expect.poll(seen).toEqual([first])
     await open(page, SECOND)
     await expect(page.getByTestId('price')).toHaveText(second)
     await expect.poll(seen).toEqual([first, second])
@@ -878,7 +883,7 @@ test.describe('a link', () => {
     const { price } = await answerFor(request, { annualIncome: 90_000 }, 'travis-county-tx')
     for (const [text, how] of [['78704', 'Escape'], ['78704', 'Backspace'], ['qxzzy', 'Tab']] as const) {
       const letGo = await hold(page, '**/api/places/{travis-county-tx,78704}')
-      await open(page, FIRST)
+      await open(page, FIRST, { place: false })
       await expect(page.getByTestId('note')).toHaveText(/^The place in this link is loading/)
       await type(page, 'place', text)
       if (how !== 'Tab') await page.keyboard.press('Enter')
@@ -958,7 +963,7 @@ test.describe('a link', () => {
     test('gives up on an answer that never comes, and offers another try', async ({ page }) => {
       await page.clock.install()
       await hold(page, TRAVIS)
-      await page.goto('/#income=150000&place=travis-county-tx')
+      await page.goto('/mortgage#income=150000&place=travis-county-tx')
       await page.clock.runFor(2_000)
       await expect(page.getByTestId('note')).toContainText('is loading.')
       await page.clock.runFor(20_000)
@@ -974,7 +979,7 @@ test.describe('before the page’s script is here', () => {
   /** A slow connection: the page is there to see and to type in, and its script is still on the way. */
   const early = async (page: Page, numbers = '', held = SCRIPTS) => {
     const letGo = await hold(page, held)
-    await page.goto(`/${numbers && `#${numbers}`}`, { waitUntil: 'commit' })
+    await page.goto(`/mortgage${numbers && `#${numbers}`}`, { waitUntil: 'commit' })
     await expect(page.getByTestId('income')).toBeVisible()
     // With only the page's own part missing, React is already here and listens to everything.
     if (held !== SCRIPTS) await page.waitForFunction(() => Object.keys(document).some((key) => key.startsWith('_reactListening')))
@@ -987,9 +992,28 @@ test.describe('before the page’s script is here', () => {
     await page.keyboard.type(text)
   }
 
+  for (const width of [320, 390]) {
+    test(`the key and the notes of the big drawing go below it, ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await hold(page, SCRIPTS)
+      await page.goto('/mortgage', { waitUntil: 'commit' })
+      await expect(page.getByTestId('roof-key').first()).toBeVisible()
+      expect(await page.evaluate(() => 'awake' in document.documentElement.dataset)).toBe(false)
+      const { gaps, notes } = await page.getByTestId('roof').evaluate((roof) => {
+        const drawing = roof.querySelector('svg')!.getBoundingClientRect()
+        const notes = [...roof.querySelectorAll('[data-testid=roof-notes]')].map((n) => n.getBoundingClientRect())
+        const below = [...roof.querySelectorAll('[data-testid=roof-key]')].map((k) => k.getBoundingClientRect())
+        return { gaps: [...below, ...notes].map((r) => r.top - drawing.bottom), notes: notes.map((r) => r.width / drawing.width) }
+      })
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0)
+      expect(notes.length).toBeGreaterThan(0)
+      expect(Math.min(...notes)).toBeGreaterThan(0.9)
+    })
+  }
+
   test('a link keeps its numbers when someone goes to a section of the page meanwhile', async ({ page, request }) => {
     const letGo = await hold(page, SCRIPTS)
-    await page.goto('/#income=70000', { waitUntil: 'commit' })
+    await page.goto('/mortgage#income=70000', { waitUntil: 'commit' })
     // The header is there to tap while the rest is still out of sight.
     await page.getByTestId('rate-label').click()
     await expect.poll(() => new URL(page.url()).hash).toBe('#sources')
@@ -1005,7 +1029,7 @@ test.describe('before the page’s script is here', () => {
     test(`a link shows the example after four seconds, and its own numbers in the end, on ${screen}`, async ({ page, request }) => {
       await page.setViewportSize({ width, height: 844 })
       const letGo = await hold(page, SCRIPTS)
-      await page.goto('/#income=95000', { waitUntil: 'commit' })
+      await page.goto('/mortgage#income=95000', { waitUntil: 'commit' })
       await page.waitForTimeout(3_000)
       expect(await restoring(page)).toBe(true)
       // Nothing is asked of the page meanwhile, since a question makes it catch up. Left alone, Safari's engine painted nothing at all on a phone.
@@ -1026,7 +1050,7 @@ test.describe('before the page’s script is here', () => {
     // painted nothing at all as long as the page asked for its place before it was back in sight.
     await page.setViewportSize({ width: 390, height: 844 })
     const letGo = await hold(page, SCRIPTS)
-    await page.goto('/#income=95000', { waitUntil: 'commit' })
+    await page.goto('/mortgage#income=95000', { waitUntil: 'commit' })
     await page.waitForTimeout(1_500)
     await page.evaluate(() => scrollTo(0, 900))
     expect(await restoring(page)).toBe(true)
@@ -1255,7 +1279,7 @@ test.describe('before the page’s script is here', () => {
   const MISSING = [SCRIPTS]
   test.beforeAll(async ({ request }) => {
     // The page's own file has another name after every build, so it is found by a box that only it has.
-    const files = new Set((await (await request.get('/')).text()).match(/\/_next\/static\/chunks\/[^"\\]+\.js/g))
+    const files = new Set((await (await request.get('/mortgage')).text()).match(/\/_next\/static\/chunks\/[^"\\]+\.js/g))
     const own: string[] = []
     for (const file of files) if ((await (await request.get(file)).text()).includes('note-action')) own.push(file)
     expect(own).toHaveLength(1)

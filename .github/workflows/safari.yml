@@ -1,0 +1,40 @@
+name: Safari
+
+# The browser tests in Safari's engine, on a Mac, for every pull request. Nothing here goes online, and it needs no secret.
+# A deploy doesn't wait for it: look at it before merging.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push makes the older run pointless.
+concurrency:
+  group: safari-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install webkit
+      - run: npm run build
+      - name: Test
+        env:
+          BASE_URL: http://localhost:3200
+        run: |
+          npx next start -p 3200 > server.log 2>&1 &
+          curl --silent --retry 30 --retry-delay 1 --retry-all-errors --output /dev/null "$BASE_URL"
+          npm run test:safari -- --trace off --shard ${{ matrix.part }}/3

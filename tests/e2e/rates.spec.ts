@@ -109,7 +109,7 @@ test('the page asks for this week’s rates before its own scripts are here, onc
   let letGo = () => {}
   const gate = new Promise<void>((done) => { letGo = done })
   await page.route('**/_next/static/**/*.js', async (route) => { await gate; await route.continue().catch(() => {}) })
-  await page.goto('/', { waitUntil: 'commit' })
+  await page.goto('/mortgage', { waitUntil: 'commit' })
   await expect.poll(() => asked).toEqual(['/api/rates'])
   letGo()
   await expect.poll(() => asked).toEqual(['/api/rates', '/api/places?q='])
@@ -135,7 +135,7 @@ test.describe('when this week’s rates don’t come', () => {
 
 test('the server hands out a finished page, which only the browser may keep', async ({ request }) => {
   test.skip(!process.env.BASE_URL, 'The development server makes the page for each visit.')
-  const headers = (await request.get('/')).headers()
+  const headers = (await request.get('/mortgage')).headers()
   expect(headers).toMatchObject({ 'cache-control': 'private, no-cache', 'x-nextjs-cache': 'HIT' })
-  expect((await request.get('/', { headers: { 'If-None-Match': headers.etag } })).status()).toBe(304)
+  expect((await request.get('/mortgage', { headers: { 'If-None-Match': headers.etag } })).status()).toBe(304)
 })

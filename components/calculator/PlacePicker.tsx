@@ -132,7 +132,7 @@ export function PlacePicker({ area, onPick }: Props) {
         }}
       />
       {open && (
-        <span ref={list} className="absolute right-0 top-full z-30 mt-2 block w-[min(21rem,82vw)] border border-ink bg-sheet text-base leading-snug text-ink" data-testid="place-list">
+        <span ref={list} className="absolute right-0 top-full z-30 mt-2 block w-[min(21rem,82vw)] rounded-[5px] border border-line bg-sheet text-base shadow-[0_15px_35px_rgba(36,29,17,.16)] leading-snug text-ink" data-testid="place-list">
           {status && <span className="block px-3 py-3 text-soft [overflow-wrap:anywhere]">{status}</span>}
           <span role="listbox" id={`${id}-list`} aria-label="Matching places" className="block">
             {matches.map((m, i) => (

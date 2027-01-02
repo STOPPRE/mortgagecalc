@@ -120,6 +120,8 @@ test.describe('places', () => {
     await open(page)
     const box = page.getByTestId('place')
     await type(page, 'place', '78704')
+    // Until this list is here, the one for less of the text stays up, and a click takes what it shows.
+    await expect(page.getByTestId('place-option').first()).toContainText('78704, TX')
     await page.getByTestId('place-option').first().click()
     await expect(box).toHaveValue('78704, TX')
     await expect(page.getByTestId('area-notes')).toBeVisible()
@@ -237,6 +239,9 @@ test.describe('the bill', () => {
     const ledger = page.getByTestId('bill-ledger')
     await expect(ledger).toContainText('Year 1')
     await page.getByTestId('bill-year').focus()
+    // Coming this close brings in the map above, which is taller than the room kept for it. A drag in that moment misses the knob.
+    await expect(page.getByTestId('map-title')).toBeVisible()
+    await page.getByTestId('knob-year').scrollIntoViewIfNeeded()
     await page.keyboard.press('End')
     await expect(ledger).toContainText('Year 30')
     await dragBy(page, 'knob-year', -200, 0)
@@ -369,12 +374,42 @@ test.describe('the link', () => {
     expect(new URL(page.url()).hash).toBe('#income=150000')
   })
 
+  /** Stops the page on its way down, as Safari does by itself when the page gets longer meanwhile. With `turned`, someone turns the mouse wheel then. */
+  const stopOnTheWay = (page: Page, turned = false) => page.evaluate((turned) => new Promise<number>((done) => {
+    const look = () => {
+      if (scrollY < 1_000) return requestAnimationFrame(look)
+      scrollTo({ top: scrollY, behavior: 'instant' })
+      if (turned) dispatchEvent(new WheelEvent('wheel'))
+      done(scrollY)
+    }
+    look()
+  }), turned)
+
+  test('to the sources arrives, even when the browser stops on the way', async ({ page }) => {
+    await open(page, 'income=150000')
+    const stopped = stopOnTheWay(page)
+    await page.getByTestId('rate-label').click()
+    await stopped
+    await expect(page.locator('#sources')).toBeInViewport()
+  })
+
+  test('to the sources ends when someone scrolls by themselves', async ({ page }) => {
+    await open(page, 'income=150000')
+    const stopped = stopOnTheWay(page, true)
+    await page.getByTestId('rate-label').click()
+    const there = await stopped
+    await page.waitForTimeout(1_000)
+    // The page can get a little longer above this spot meanwhile.
+    expect(Math.abs(await page.evaluate(() => scrollY) - there)).toBeLessThan(300)
+    await expect(page.locator('#sources')).not.toBeInViewport()
+  })
+
   test('starts over when asked, and can take that back', async ({ page, request }) => {
     await open(page, 'income=150000&place=austin-tx')
     const before = await shownPrice(page)
     await page.getByTestId('start-over').click()
     await expectPrice(page, (await answerFor(request)).price)
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/mortgage$/)
     await page.getByTestId('note-action').click()
     await expectPrice(page, before)
   })
@@ -478,10 +513,10 @@ test('is light or dark like the device, also when that changes, until someone ch
   // A phone that turns dark in the evening left the page light until it was opened again.
   await page.emulateMedia({ colorScheme: 'dark' })
   await shows('dark')
-  await expect(button).toHaveAccessibleName('Use light colors')
+  await expect(button).toHaveAccessibleName('Switch to the light theme')
   await button.click()
   await shows('light')
-  await expect(button).toHaveAccessibleName('Use dark colors')
+  await expect(button).toHaveAccessibleName('Switch to the dark theme')
   await page.emulateMedia({ colorScheme: 'light' })
   await button.click()
   await shows('dark')
@@ -490,4 +525,40 @@ test('is light or dark like the device, also when that changes, until someone ch
   await shows('dark')
   await page.reload()
   await shows('dark')
+})
+
+test.describe('the parts that open on request', () => {
+  test.use({ unfolded: false })
+  const PARTS = [['details', 'score'], ['loans', 'loan-fha'], ['map', 'night-map'], ['history', 'history-title']] as const
+
+  for (const width of [390, 1280]) {
+    test(`leave the answer, its reason and the chart in front, ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await open(page)
+      for (const id of ['price', 'reason']) await expect(page.getByTestId(id)).toBeInViewport()
+      for (const [, inside] of PARTS) await expect(page.getByTestId(inside)).toBeHidden()
+      for (const [part, inside] of PARTS) {
+        const toggle = page.getByTestId(`${part}-toggle`)
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+        await toggle.click()
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+        await expect(page.getByTestId(inside)).toBeVisible()
+      }
+      // A chart that had no width while it was closed is drawn to fit.
+      const drawn = await page.getByTestId('history').locator('svg').first().evaluate((e: SVGSVGElement) => [e.viewBox.baseVal.width, Math.round(e.getBoundingClientRect().width)])
+      expect(Math.abs(drawn[0] - drawn[1])).toBeLessThan(2)
+      // They stay open in this tab, and close again.
+      await page.getByTestId('loans-toggle').click()
+      await expect(page.getByTestId('loan-fha')).toBeHidden()
+      await page.reload()
+      await expect(page.getByTestId('score')).toBeVisible()
+      await expect(page.getByTestId('loan-fha')).toBeHidden()
+    })
+  }
+
+  test('are all on paper', async ({ page }) => {
+    await open(page)
+    await page.emulateMedia({ media: 'print' })
+    for (const id of ['score', 'loan-fha', 'history-title']) await expect(page.getByTestId(id)).toBeVisible()
+  })
 })

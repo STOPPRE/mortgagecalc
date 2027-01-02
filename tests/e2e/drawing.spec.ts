@@ -114,7 +114,7 @@ async function expectWholeLine(page: Page) {
 }
 
 // The flat part is too slim for its name on a phone, so the key explains it there.
-for (const [width, named] of [[390, 'in the key'], [1280, 'on the roof']] as const) {
+for (const [width, named] of [[360, 'in the key'], [1280, 'on the roof']] as const) {
   test(`where a typed down payment decides, the roof says so ${named} and has its heavy line, ${width} wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await open(page, 'income=250000&cash=150000&down=40000&place=travis-county-tx')
@@ -123,6 +123,7 @@ for (const [width, named] of [[390, 'in the key'], [1280, 'on the roof']] as con
     await expect(page.getByTestId('roof-key').filter({ hasText: 'Down payment decides' })).toHaveCount(named === 'on the roof' ? 0 : 1)
     // The house stands on a flat part of the roof. The line runs around it, up to the top and out to the right.
     await expectWholeLine(page)
+    await page.getByTestId('pin').scrollIntoViewIfNeeded()
     const plan = await planOf(page)
     await page.mouse.move(plan.x + plan.width * 0.8, plan.y + plan.height * 0.4)
     await expect(page.getByTestId('readout')).toContainText('Your down payment decides')

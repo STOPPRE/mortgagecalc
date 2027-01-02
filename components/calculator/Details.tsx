@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import {
   areaNotes, checkNumber, HOME_TYPES, LOAN_TERMS, percent, placeOf, PROGRAM_NAMES, RANGES, annualInsurance, annualTax, usd,
   type Area, type DownPayment, type Offer, type Scenario,
@@ -8,16 +8,19 @@ import {
 import { typedDown } from '@/lib/link'
 import type { Market } from '@/server/market'
 import { Choice, Message, NumberField, readTyped, show, useEarly, useSwapped, useTyped, type Reading } from './fields'
+import { Opener, useOpen } from './Fold'
 import type { Change } from './use-answer'
 import { weekName } from './words'
 
-/** The rest of the inputs, laid out like the title block in the corner of a drawing. */
+/** The rest of the inputs, in three groups. */
 
 interface Props {
   scenario: Scenario
   area: Area
   market: Pick<Market, 'weekOf' | 'byTerm' | 'insuranceIndex'>
   best: Offer | null
+  /** Closed until someone opens them, on a screen of any size. Without this, only on a small one. */
+  folded?: boolean
   onChange: (change: Change) => void
 }
 
@@ -26,8 +29,8 @@ const FLORIDA = 'Living in Florida by December 31, 2026?'
 const withCurrent = (options: [string, string][], value: string, name: string): [string, string][] =>
   options.some(([v]) => v === value) ? options : [[value, name], ...options]
 
-export function Details({ scenario: s, area, market, best, onChange }: Props) {
-  const [open, setOpen] = useState(false)
+export function Details({ scenario: s, area, market, best, folded, onChange }: Props) {
+  const [open, flip] = useOpen('details')
   const place = placeOf(area, market.insuranceIndex)
   const at = best?.position ?? null
   // With no price to work from, show the estimates for a typical home here.
@@ -47,10 +50,12 @@ export function Details({ scenario: s, area, market, best, onChange }: Props) {
 
   return (
     <section aria-label="Details behind this price">
-      <button type="button" className="button w-full md:hidden" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="details-toggle">
-        {open ? 'Hide the details' : 'Credit score, loan, rate, taxes and more'}
-      </button>
-      <div className={`${open ? 'mt-3 block' : 'hidden'} border-l border-t border-ink md:mt-0 md:block`}>
+      {folded ? <Opener id="details" name="Your details" hint="Credit score, loan, rate, taxes and more" open={open} onFlip={flip} /> : (
+        <button type="button" className="btn w-full md:hidden" aria-expanded={open} onClick={flip} data-testid="details-toggle">
+          {open ? 'Hide the details' : 'Credit score, loan, rate, taxes and more'}
+        </button>
+      )}
+      <div className={`${open ? 'block' : 'hidden'} ${folded ? 'pb-4' : 'mt-3 md:mt-0 md:block'}`} data-fold={folded && 'details'}>
         <Row name="You">
           <Cell label="Credit score"><NumberField label="Credit score" kind="plain" field="creditScore" step={20} value={s.creditScore} onChange={(v) => v !== null && onChange({ creditScore: Math.round(v) })} testId="score" /></Cell>
           <Cell label="First home?" note={s.firstTimeBuyer ? '3% down is possible' : undefined}>
@@ -116,7 +121,7 @@ export function Details({ scenario: s, area, market, best, onChange }: Props) {
       </div>
       {/* Worth thousands a year, so a phone shows it without the details. */}
       {area.residentTax && s.propertyTaxPercent === null && (
-        <div className="mt-3 border-l border-t border-ink md:mt-0 md:border-t-0">
+        <div>
           <Row name="Florida">
             <Cell wide="always" label={FLORIDA}>
               <Choice label={FLORIDA} testId="florida" value={s.floridaResident ? 'yes' : 'no'} options={[['no', 'No'], ['yes', 'Yes']]} onChange={(v) => onChange({ floridaResident: v === 'yes' })} />
@@ -125,7 +130,7 @@ export function Details({ scenario: s, area, market, best, onChange }: Props) {
         </div>
       )}
       {notes.length > 0 && (
-        <ul className="mt-4 max-w-[75ch] space-y-1.5 text-[0.9375rem] leading-relaxed text-soft" data-testid="area-notes">
+        <ul className="my-4 max-w-[75ch] space-y-1.5 text-[0.9375rem] leading-relaxed text-soft" data-testid="area-notes">
           {notes.map((n) => <li key={n.text}>{n.text}</li>)}
         </ul>
       )}
@@ -134,15 +139,18 @@ export function Details({ scenario: s, area, market, best, onChange }: Props) {
 }
 
 const Row = ({ name, children }: { name: string; children: ReactNode }) => (
-  <div role="group" aria-label={name} className="grid grid-cols-2 lg:grid-cols-[6.5rem_repeat(5,minmax(0,1fr))]">
-    <h3 className="col-span-2 border-b border-r border-ink bg-ink px-3 py-1.5 font-medium text-sheet lg:col-span-1 lg:py-3">{name}</h3>
-    {children}
+  <div role="group" aria-label={name} className="border-b border-rule pb-3 pt-4">
+    {/* The boxes have room around them, so that they can light up. On a phone their words still line up with the rest. */}
+    <div className="-mx-[12px] grid grid-cols-2 lg:mx-0 lg:grid-cols-[8rem_repeat(5,minmax(0,1fr))]">
+      <h3 className="subtitle col-span-2 px-[12px] pb-1 lg:col-span-1 lg:px-0 lg:pt-2">{name}</h3>
+      {children}
+    </div>
   </div>
 )
 
 /** Two cells to a line on small screens. The one with the longest answers takes a line of its own. */
 const Cell = ({ label, note, wide, children }: { label: string; note?: ReactNode; wide?: boolean | 'always'; children: ReactNode }) => (
-  <div className={`cell border-b border-r border-ink px-3 py-2.5 ${wide === 'always' ? 'col-span-2' : wide ? 'max-lg:col-span-2' : ''}`}>
+  <div className={`cell rounded-[5px] px-[12px] py-2.5 ${wide === 'always' ? 'col-span-2' : wide ? 'max-lg:col-span-2' : ''}`}>
     <span aria-hidden className="block text-sm leading-tight text-soft">{label}</span>
     {children}
     {note && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-soft">{note}</span>}

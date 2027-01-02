@@ -86,7 +86,7 @@ export function View({ given, saved, full, onFull, onSettled, onOpen }: Props) {
   const title = <h1 className="sr-only">How much house can you afford?</h1>
   const buttons = (
     <div className="no-print flex flex-wrap items-center gap-x-5">
-      <button type="button" className="button" onClick={() => onFull(!full)} data-testid="full">{full ? 'Show less' : 'Loans, bills and more'}</button>
+      <button type="button" className="btn" onClick={() => onFull(!full)} data-testid="full">{full ? 'Show less' : 'Loans, bills and more'}</button>
       {key !== JSON.stringify(keep(first)) && <button type="button" className="link min-h-11" onClick={() => setSaid(first)} data-testid="first-numbers">Back to the first numbers</button>}
       {full && onOpen && <button type="button" className="link min-h-11" onClick={() => onOpen(hashOf(now))} data-testid="open-site">Open in a browser</button>}
     </div>

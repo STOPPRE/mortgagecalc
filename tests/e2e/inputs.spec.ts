@@ -282,7 +282,7 @@ test.describe('the place box', () => {
   test('is selected when a place comes while someone is in it, for the next one to replace', async ({ page }) => {
     // The cursor was left behind the new name, and "Tulsa, OK33139" is nowhere.
     await delay(page, '**/api/places/tulsa-ok', 1_800)
-    await open(page, 'income=95000&place=tulsa-ok')
+    await open(page, 'income=95000&place=tulsa-ok', { place: false })
     const box = page.getByTestId('place')
     await expect(box).toHaveValue('the United States')
     await type(page, 'place', '')
@@ -836,7 +836,7 @@ test.describe('a link', () => {
 
   test('shows its numbers while its place is still on the way, and keeps what is typed meanwhile', async ({ page, request }) => {
     const letGo = await hold(page, '**/api/places/travis-county-tx')
-    await open(page, 'income=150000&place=travis-county-tx')
+    await open(page, 'income=150000&place=travis-county-tx', { place: false })
     await expect(page.getByTestId('income')).toHaveValue('$150,000')
     await expectPrice(page, (await answerFor(request, { annualIncome: 150_000 })).price)
     await expect(page.getByTestId('note')).toContainText('The place in this link is loading. These are US averages.')
@@ -883,7 +883,7 @@ test.describe('a link', () => {
     const { price } = await answerFor(request, { annualIncome: 90_000 }, 'travis-county-tx')
     for (const [text, how] of [['78704', 'Escape'], ['78704', 'Backspace'], ['qxzzy', 'Tab']] as const) {
       const letGo = await hold(page, '**/api/places/{travis-county-tx,78704}')
-      await open(page, FIRST)
+      await open(page, FIRST, { place: false })
       await expect(page.getByTestId('note')).toHaveText(/^The place in this link is loading/)
       await type(page, 'place', text)
       if (how !== 'Tab') await page.keyboard.press('Enter')

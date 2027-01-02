@@ -275,7 +275,9 @@ export const RoofChart = memo(function RoofChart({ scenario, place, rates, price
               <Pin x={pin.x} y={pin.y} active={dragging === 'plan'} focused={focused !== null} />
             </svg>
 
-            {!keyBelow && <Key entries={key} says={says} className="absolute top-0 justify-end" style={{ left: `${((m.left + 90) / width) * 100}%`, right: `${(1 - (m.left + planW) / width) * 100}%` }} />}
+            {/* Until the script has measured a phone, this is drawn for a large screen. The key and the notes go below the map there too, or one would
+                wrap over it and the other be a strip a few letters wide. */}
+            {!keyBelow && <Key entries={key} says={says} className="absolute top-0 justify-end max-[559px]:static max-[559px]:mt-2 max-[559px]:justify-start max-[559px]:gap-y-1" style={{ left: `${((m.left + 90) / width) * 100}%`, right: `${(1 - (m.left + planW) / width) * 100}%` }} />}
 
             {hover && !dragging && Math.hypot(x(hover.income) - pin.x, y(hover.cash) - pin.y) > 24 && (
               <Readout left={(x(hover.income) / width) * 100} top={(y(hover.cash) / height) * 100} flip={hover.income > maxIncome * 0.62} below={hover.cash > maxCash * 0.7}>
@@ -285,7 +287,7 @@ export const RoofChart = memo(function RoofChart({ scenario, place, rates, price
           </div>
           {/* The corner a drawing keeps for notes. A margin in percent counts from the width, like the drawing itself. */}
           {!narrow && (
-            <div className="pointer-events-none justify-self-end text-sm [grid-area:1/1] print:!mt-2 print:!w-auto" style={{ marginTop: `${(frontTop / width) * 100}%`, width: `${((m.side - 4) / width) * 100}%` }}>
+            <div className="pointer-events-none justify-self-end text-sm [grid-area:1/1] max-[559px]:!mt-2 max-[559px]:!w-full max-[559px]:text-[0.9375rem] max-[559px]:[grid-area:2/1] print:!mt-2 print:!w-auto" style={{ marginTop: `${(frontTop / width) * 100}%`, width: `${((m.side - 4) / width) * 100}%` }}>
               <Notes list={notes} />
             </div>
           )}

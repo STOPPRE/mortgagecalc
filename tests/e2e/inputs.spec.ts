@@ -987,6 +987,25 @@ test.describe('before the page’s script is here', () => {
     await page.keyboard.type(text)
   }
 
+  for (const width of [320, 390]) {
+    test(`the key and the notes of the big drawing go below it, ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await hold(page, SCRIPTS)
+      await page.goto('/mortgage', { waitUntil: 'commit' })
+      await expect(page.getByTestId('roof-key').first()).toBeVisible()
+      expect(await page.evaluate(() => 'awake' in document.documentElement.dataset)).toBe(false)
+      const { gaps, notes } = await page.getByTestId('roof').evaluate((roof) => {
+        const drawing = roof.querySelector('svg')!.getBoundingClientRect()
+        const notes = [...roof.querySelectorAll('[data-testid=roof-notes]')].map((n) => n.getBoundingClientRect())
+        const below = [...roof.querySelectorAll('[data-testid=roof-key]')].map((k) => k.getBoundingClientRect())
+        return { gaps: [...below, ...notes].map((r) => r.top - drawing.bottom), notes: notes.map((r) => r.width / drawing.width) }
+      })
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0)
+      expect(notes.length).toBeGreaterThan(0)
+      expect(Math.min(...notes)).toBeGreaterThan(0.9)
+    })
+  }
+
   test('a link keeps its numbers when someone goes to a section of the page meanwhile', async ({ page, request }) => {
     const letGo = await hold(page, SCRIPTS)
     await page.goto('/mortgage#income=70000', { waitUntil: 'commit' })

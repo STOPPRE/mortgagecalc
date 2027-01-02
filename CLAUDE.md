@@ -63,6 +63,8 @@ Never call something done without a real check that passed. Never loosen a test 
 - **Safari:** a finger's `click` says it came from a mouse, so remember the type from `pointerdown`. But never call
   `preventDefault()` there: Safari then sends no click at all, and the tap does nothing. Anything laid out past the right edge,
   even for one frame, leaves the page scrolling sideways.
+- **Safari's Adaptive Dark Mode** (27.3, a setting people turn on) darkens every light page that doesn't say `color-scheme: only light`, also one
+  with a dark look of its own: white turned to navy, and the cream we had to brown. No script can see that it does, and neither can a test.
 - **Safari ends a smooth scroll** wherever it is when the page gets longer on the way, as it does when a chart further down is drawn. So a jump down the
   page looks whether it arrived (`jumpTo` in `Header.tsx`).
 - **Safari paints nothing** while scripts are still on their way until enough text is in sight, and text that was hidden when it was

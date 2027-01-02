@@ -393,6 +393,14 @@ test.describe('the link', () => {
     await expect(page.locator('#sources')).toBeInViewport()
   })
 
+  test('to the sources arrives, even when no smooth scroll gets far', async ({ page }) => {
+    await open(page, 'income=150000')
+    // On a busy device, each new try can stop the one before it after a few pixels.
+    await page.evaluate(() => addEventListener('scroll', () => scrollTo({ top: scrollY, behavior: 'instant' })))
+    await page.getByTestId('rate-label').click()
+    await expect(page.locator('#sources')).toBeInViewport()
+  })
+
   test('to the sources ends when someone scrolls by themselves', async ({ page }) => {
     await open(page, 'income=150000')
     const stopped = stopOnTheWay(page, true)

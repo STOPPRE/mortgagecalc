@@ -184,7 +184,8 @@
 
 /* Words printed on a plane: a halo in the plane's own colour lifts them off the lines underneath. */
 [class*='label-on-'] { fill: var(--fold); paint-order: stroke; stroke-linejoin: round; }
-.region-name { font-family: var(--font-title); font-weight: 600; letter-spacing: -0.01em; }
+/* No letter-spacing on a label with an outline: Safari then draws letter by letter, and each outline covers the letter before it. */
+.region-name { font-family: var(--font-title); font-weight: 600; }
 .label-on-nothing { fill: var(--ink); stroke: var(--board); }
 .label-on-down { fill: var(--ink); stroke: var(--plain); }
 .label-on-cash { stroke: var(--cash); }

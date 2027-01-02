@@ -20,18 +20,19 @@ interface Props {
 
 /**
  * Scrolls to a part of the page and sees to it that it gets there. When the page grows on the way, because a chart further down is drawn by then, Safari
- * stops wherever it is. So whenever the page stands still short of it, this goes on. Anything the person does themselves ends it.
+ * stops wherever it is. So whenever the page stands still short of it, this goes on. On a busy device each try can cut off the one before, so after three
+ * it goes straight there. Anything the person does themselves ends it.
  */
 function jumpTo(target: HTMLElement) {
-  const go = () => target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  let [at, tries] = [scrollY, 0]
+  const go = () => target.scrollIntoView({ behavior: tries > 3 || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   const signs = ['wheel', 'touchstart', 'pointerdown', 'keydown']
   const end = () => { clearInterval(watch); signs.forEach((sign) => removeEventListener(sign, end, true)) }
-  let [at, tries] = [scrollY, 0]
   const watch = setInterval(() => {
     if (scrollY !== at) { at = scrollY; return }
     const left = target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop)
     const atTheEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
-    if (Math.abs(left) < 2 || (left > 0 && atTheEnd) || ++tries > 5) return end()
+    if (Math.abs(left) < 2 || (left > 0 && atTheEnd) || ++tries > 8) return end()
     go()
   }, 150)
   signs.forEach((sign) => addEventListener(sign, end, { capture: true, passive: true }))

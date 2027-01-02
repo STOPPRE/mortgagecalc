@@ -22,12 +22,24 @@
   --text-small: 400 13px/1.6 var(--font-body);
   --text-body: 400 15px/1.6 var(--font-body);
 
-  color-scheme: light;
+  /* Without `only`, Safari's Adaptive Dark Mode takes this for a page that has no dark look, and darkens it by itself. */
+  color-scheme: only light;
 }
 
 :root[data-theme='dark'] {
   --vg-chart-1-edge: #f1dfb6;
   color-scheme: dark;
+}
+
+/*
+ * The suite's own daylight: a white page and cards in a light cool grey, where Atelier has cream and beige. Dusk is Atelier's navy.
+ * Every page has these two looks and no others. app/globals.css has the same values for the mortgage page and the chat view.
+ */
+:root:not([data-theme='dark']) {
+  --vg-bg: #ffffff;
+  --vg-surface: #f1f4f6;
+  --vg-line: #d3dbe0;
+  --vg-control-border: #6f7f89;
 }
 
 /*

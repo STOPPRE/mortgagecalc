@@ -1,6 +1,9 @@
 import { useLayoutEffect, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 
+/** Sent when a part of the page has opened and before it is painted, so that its charts can be drawn to fit in time. */
+export const OPENED = 'fincast:opened'
+
 /**
  * How wide to draw a chart, in pixels: as wide as its place on the screen, or `guess` until that is known.
  * Its place on paper can't be measured in time, so there it is drawn `paper` wide and scaled to fit. Without
@@ -20,12 +23,15 @@ export function useWidth(ref: RefObject<HTMLElement | null>, guess: number, pape
     read()
     const watch = new ResizeObserver(read)
     watch.observe(el)
+    // The observer is a frame late for a part that opens, and someone would see the old width in it.
+    addEventListener(OPENED, read)
     addEventListener('beforeprint', print)
     // In case a browser never says that it is done: a page that is touched is back on a screen.
     const back = ['afterprint', 'pointerdown']
     back.forEach((sign) => addEventListener(sign, done))
     return () => {
       watch.disconnect()
+      removeEventListener(OPENED, read)
       removeEventListener('beforeprint', print)
       back.forEach((sign) => removeEventListener(sign, done))
     }

@@ -22,6 +22,15 @@ chain, two hourglasses. They are in `components/home/drawings.tsx`, made of a 1.
 shade, all from the card's accent, with slate for what it is compared with. A drawing has to follow the slider and tell the
 truth: a link is a year of the loan, the taller plant is the larger amount, and the sand is the time each saver has.
 
+## Light and dark
+
+There are two looks, and every page has the same two. Light is a white page (`#ffffff`) with cards in a cool light gray
+(`#f1f4f6`). Dark is navy (`#0d1c27`) with cards one step lighter (`#132834`). No cream, no beige, and no dark section on a
+light page: only the map of lights keeps its night, inside its own frame. This is where the suite departs from Atelier,
+whose light page is cream. The light values are at the top of `app/styles/frame.css` and, for the mortgage page and the
+chat view, in `app/globals.css`. Use the tokens and a new page gets both looks by itself. The light look says
+`color-scheme: only light`, or Safari's Adaptive Dark Mode would darken it with colors of its own.
+
 ## Accents
 
 Each calculator has one color for its headline figures, main chart, buttons and its line in the menu. Gold stays for
@@ -31,11 +40,11 @@ written out in `app/globals.css` for the chat view and the night section.
 
 | Accent | For | Light, on page and card | Dark, on page and card | From |
 | --- | --- | --- | --- | --- |
-| gold | FinCast, home | `#80602a`, 5.2 and 4.7 | `#d8bc80`, 9.4 and 8.3 | Atelier gold |
-| blue | Mortgage | `#305d78`, 6.3 and 5.8 | `#a4c9e1`, 9.9 and 8.7 | Atelier info |
-| green | Growth | `#326347`, 6.2 and 5.7 | `#a2cfb0`, 10.0 and 8.8 | Atelier success |
-| clay | Loan payoff | `#8f4f2d`, 5.7 and 5.2 | `#e3ab8b`, 8.6 and 7.6 | Ours, after the brand's terracotta |
-| plum | Start early or late | `#7d4a5a`, 6.3 and 5.7 | `#dcb0bd`, 9.1 and 8.0 | Ours, after the brand's dusty rose |
+| gold | FinCast, home | `#80602a`, 5.8 and 5.2 | `#d8bc80`, 9.4 and 8.3 | Atelier gold |
+| blue | Mortgage | `#305d78`, 7.1 and 6.4 | `#a4c9e1`, 9.9 and 8.7 | Atelier info |
+| green | Growth | `#326347`, 7.0 and 6.3 | `#a2cfb0`, 10.0 and 8.8 | Atelier success |
+| clay | Loan payoff | `#8f4f2d`, 6.3 and 5.7 | `#e3ab8b`, 8.6 and 7.6 | Ours, after the brand's terracotta |
+| plum | Start early or late | `#7d4a5a`, 7.0 and 6.3 | `#dcb0bd`, 9.1 and 8.0 | Ours, after the brand's dusty rose |
 
 The numbers are contrast ratios. Small text needs 4.5. Brick (Atelier error) is for errors, losses and limits, never an
 accent. Amber (Atelier warning) is too close to gold to be one. Slate is for chart lines only: it is too faint for text.
@@ -51,7 +60,7 @@ blue cash, brick the loan limit and gray the down payment, here and everywhere e
 | File | What it is |
 | --- | --- |
 | `app/styles/atelier-tokens.css` | A verbatim copy of Atelier's generated web tokens (`generated/web/tokens.css`, source revision `0a121c5`). Do not edit it. To update, copy the regenerated file over it. |
-| `app/styles/frame.css` | What every page shares: type, accents, the masthead, buttons and icons. Its colors are tokens, apart from clay and plum. |
+| `app/styles/frame.css` | What every page shares: type, accents, the masthead, buttons and icons. Its colors are tokens, apart from clay, plum and the white of the light look. |
 | `app/styles/suite.css` | The rest, for the pages in `app/(suite)`. Every color, radius, duration and easing in it is a token. |
 | `app/globals.css` | The mortgage page and the chat view. The same colors written out, because the chat view has no other file. |
 

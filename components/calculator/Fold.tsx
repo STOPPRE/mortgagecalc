@@ -1,6 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { OPENED } from '@/components/charts/use-width'
 
 const KEY = 'fincast.mortgage.open'
 const saved = (): string[] => {
@@ -15,6 +16,7 @@ const saved = (): string[] => {
 export function useOpen(id: string): [open: boolean, flip: () => void] {
   const [open, setOpen] = useState(false)
   useLayoutEffect(() => { if (saved().includes(id)) setOpen(true) }, [id])
+  useLayoutEffect(() => { if (open) dispatchEvent(new Event(OPENED)) }, [open])
   const flip = () => {
     const now = [...saved().filter((o) => o !== id), ...(open ? [] : [id])]
     setOpen(!open)

@@ -298,3 +298,17 @@ test('prints the same few pages from a phone and a computer, light and dark', as
   expect(new Set(sheets).size, sheets.join(', ')).toBe(1)
   expect(sheets[0]).toBeLessThanOrEqual(7)
 })
+
+// Safari draws text with letter-spacing one letter at a time, and the outline of each covers part of the one before it.
+for (const path of ['/mortgage', '/growth', '/payoff', '/early-or-late']) {
+  test(`no outlined label in a drawing has its letters spaced, on ${path}`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page.locator('main svg text').first()).toBeAttached()
+    const labels = await page.locator('main svg text').evaluateAll((all) => all.map((e) => {
+      const { stroke, paintOrder, letterSpacing } = getComputedStyle(e)
+      return { words: e.textContent, outlined: stroke !== 'none' && paintOrder.startsWith('stroke'), spaced: parseFloat(letterSpacing) !== 0 && letterSpacing !== 'normal' }
+    }))
+    if (path === '/mortgage') expect(labels.filter((l) => l.outlined).length).toBeGreaterThan(1)
+    expect(labels.filter((l) => l.outlined && l.spaced)).toEqual([])
+  })
+}

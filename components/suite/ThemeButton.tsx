@@ -8,7 +8,12 @@ export function ThemeButton() {
   // Nothing is known until the page is in a browser, so the name starts out neutral.
   const [dark, setDark] = useState<boolean | null>(null)
   useEffect(() => {
-    const look = () => setDark(document.documentElement.dataset.theme === 'dark')
+    const look = () => {
+      const dark = document.documentElement.dataset.theme === 'dark'
+      setDark(dark)
+      // Safari colors its own bar with this. By itself it follows the device, also when another theme was chosen here.
+      document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]').forEach((m) => { m.content = dark ? '#0d1c27' : '#ffffff' })
+    }
     look()
     // It also changes with the device, as long as nobody chose here.
     const changes = new MutationObserver(look)

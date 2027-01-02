@@ -32,7 +32,7 @@ interface Trip {
  * `__NA` is how Next marks its own entries in the browser's history. What is written without it, Next writes again a few milliseconds later, and by then that
  * can go into the entry of a link that was opened in between. The rest of what Next keeps in an entry, the page's tree, stays out. With it, Next writes the
  * address once more when the browser brings the page back from its memory, and that can undo a number the page has only just written. Next needs the tree for
- * Back and Forward over `next/link`, and this site has none.
+ * Back and Forward over `next/link`, and none leads to this page or away from it.
  */
 const write = (hash: string) => history.replaceState({ __NA: true }, '', hash ? `#${hash}` : location.pathname + location.search)
 export const hashOf = ({ area, wanted, ...rest }: Numbers) => toHash({ ...rest, areaId: wanted ?? area.id })

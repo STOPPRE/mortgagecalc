@@ -25,6 +25,8 @@ describe('the deploy settings', () => {
     const settings = read('apphosting.yaml')
     expect(settings).toMatch(/variable: MCP_SIGNING_SECRET\n\s+secret: \S+/)
     expect(settings).not.toContain('MCP_OPEN')
+    const web = JSON.parse(/variable: FIREBASE_WEB_CONFIG\n\s+value: '(.+)'/.exec(settings)![1])
+    expect(web).toEqual({ apiKey: expect.any(String), authDomain: `${project}.firebaseapp.com`, projectId: project, appId: expect.any(String) })
     expect(read('firestore.rules')).toMatch(/allow read, write: if false/)
   })
 

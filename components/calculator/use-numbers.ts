@@ -29,9 +29,10 @@ interface Trip {
 }
 
 /**
- * `__NA` is how Next marks its own entries in the browser's history. It repeats a change without that mark a little later, over the address of a link that
- * was opened in between. Nothing else of what Next keeps in an entry goes along: with it, Next would put an older address back when someone returns from
- * another site. It only needs that for Back and Forward over its own links (`next/link`), and none lead to this page or away from it.
+ * `__NA` is how Next marks its own entries in the browser's history. What is written without it, Next writes again a few milliseconds later, and by then that
+ * can go into the entry of a link that was opened in between. The rest of what Next keeps in an entry, the page's tree, stays out. With it, Next writes the
+ * address once more when the browser brings the page back from its memory, and that can undo a number the page has only just written. Next needs the tree for
+ * Back and Forward over `next/link`, and this site has none.
  */
 const write = (hash: string) => history.replaceState({ __NA: true }, '', hash ? `#${hash}` : location.pathname + location.search)
 export const hashOf = ({ area, wanted, ...rest }: Numbers) => toHash({ ...rest, areaId: wanted ?? area.id })
@@ -169,19 +170,18 @@ export function useNumbers(startArea: Area) {
   useLayoutEffect(() => {
     // The boxes answer by themselves from here on. See the script in app/layout.tsx.
     document.documentElement.dataset.awake = ''
-    // On a slow connection the page is shown before this gets to read its link. One that was opened meanwhile isn't in the address any more, so the script
-    // has noted it down.
+    // On a slow connection the page is shown before this gets to read its link. That may be gone from the address by now, so the script has noted it down.
+    // It goes back in right away, so that a reload finds it. From then on only the address counts, also when this runs again, as it does in `next dev`.
     const { link = location.hash } = document.documentElement.dataset
+    if (link !== location.hash) write(link.slice(1))
+    delete document.documentElement.dataset.link
     if (link.includes('=')) openLink(link, !('restoring' in document.documentElement.dataset))
     else setReady(true)
     setAwake(true)
     // `popstate` comes at the very moment the address changes. `hashchange` comes later, when the page may already have written its old numbers into the
     // link's own address. And between two addresses that look the same it doesn't come at all, so Back would do nothing.
-    const { pathname } = location
     const follow = () => {
       const { hash } = location
-      // Back to another page of the site is none of ours.
-      if (location.pathname !== pathname) return
       // Nothing after the # is the example. A link to a section of the page isn't a set of numbers.
       if (!hash || hash.includes('=')) openLink(hash)
     }

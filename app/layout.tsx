@@ -32,7 +32,8 @@ export const viewport: Viewport = {
  * boxes can be typed in well before the page's own script is here. Until then this selects a box's text on focus, just as
  * `selectSoon` will, and keeps every text a box has had for `useEarly`, one to a line and with \r where it was left. A part that someone dragged over
  * stays selected. Enter leaves the box, and that does what it would later on. The charts' sliders take nothing over, so they are left alone.
- * A link that is opened meanwhile is noted as well, for `useNumbers`: as it wakes up, Next puts the address from before over it.
+ * The last link with numbers in it is noted as well, and so is an address with nothing after the #, which is the example. When `useNumbers` comes to read
+ * it, it can be gone from the address: a link to a section of the page takes its place, or Next puts the address from before over it.
  * It listens at the window: as long as only this page's own part is missing, React lets no key through to its boxes.
  */
 const beforePaint = `(function(d){
@@ -54,7 +55,8 @@ addEventListener('keydown',s,true);addEventListener('mouseup',soon,true);soon()}
 on('keydown',function(b,key){key==='Enter'&&b.select&&b.blur()});
 on('input',function(b){if(b.type==='range')return;var s=b.dataset;s.early=('early' in s?s.early:b.defaultValue||'')+'\\n'+b.value});
 on('change',function(b){var s=b.dataset;'early' in s&&(s.early+='\\r')});
-on('popstate',function(){var h=location.hash;if(!h||h.indexOf('=')>0)d.dataset.link=h});
+function note(){var h=location.hash;if(!h||h.indexOf('=')>0)d.dataset.link=h}
+note();on('popstate',note);
 })(document.documentElement)`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

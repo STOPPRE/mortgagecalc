@@ -273,11 +273,14 @@ test('a second quick tap on the map shows the county there, and doesn’t move',
   const [x, y] = [at.x + at.width * 0.64, at.y + at.height * 0.37]
   await page.touchscreen.tap(x, y)
   const first = await county.innerText()
+  const asked: string[] = []
+  page.on('request', (r) => { if (r.url().includes('/api/places/')) asked.push(r.url()) })
   // Near enough for Chrome to call it the second half of a double tap.
   await page.touchscreen.tap(x + 12, y)
   await expect(county).not.toHaveText(first)
-  // A move would need a moment, because it has to load the place first.
-  await page.waitForTimeout(600)
+  await page.waitForTimeout(400)
+  // Going there would start with asking for the place.
+  expect(asked).toEqual([])
   await expect(page.getByTestId('place')).toHaveValue('the United States')
 })
 

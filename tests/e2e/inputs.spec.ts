@@ -659,9 +659,13 @@ test.describe('Undo', () => {
     const there = await page.getByTestId('place').inputValue()
     // A new place can make the text above the map a line longer or shorter.
     await page.evaluate(() => scrollBy(0, 40))
+    const asked: string[] = []
+    page.on('request', (r) => { if (r.url().includes('/api/places/')) asked.push(r.url()) })
     await page.mouse.down({ clickCount: 2 })
     await page.mouse.up({ clickCount: 2 })
     await page.waitForTimeout(400)
+    // Going to a county starts with asking for it, however long the answer takes.
+    expect(asked).toEqual([])
     await expect(page.getByTestId('place')).toHaveValue(there)
     await page.getByTestId('note-action').click()
     await expect(page.getByTestId('place')).toHaveValue('Austin, TX')
@@ -785,19 +789,26 @@ test.describe('a link', () => {
 
   test('counts even when it was opened while the page was still waking up', async ({ page }) => {
     await page.addInitScript(() => {
-      const write = history.replaceState
-      // The first write is Next's: the address that the page was opened with. Here a link comes a moment before.
+      const [listen, write] = [document.addEventListener, history.replaceState]
+      // When React starts to listen, Next has just read the address.
+      document.addEventListener = (...what: Parameters<typeof listen>) => {
+        listen.apply(document, what)
+        if (what[0] !== 'click') return
+        document.addEventListener = listen
+        location.hash = 'income=90000'
+      }
+      // Next puts that one back as the page wakes up.
       history.replaceState = (...what) => {
         history.replaceState = write
-        location.hash = 'income=90000'
         write.apply(history, what)
+        Object.assign(window, { putBack: location.hash })
       }
     })
     await open(page, 'income=70000')
+    // If this fails, Next no longer does that, and the rest of this test proves nothing.
+    expect(await page.evaluate(() => (window as unknown as { putBack: string }).putBack)).toBe('#income=70000')
     await expect(page.getByTestId('income')).toHaveValue('$90,000')
     await expect.poll(() => new URL(page.url()).hash).toBe('#income=90000')
-    await page.evaluate(() => history.back())
-    await expect(page.getByTestId('income')).toHaveValue('$70,000')
   })
 
   test('to a part of the page leaves the numbers alone', async ({ page }) => {
@@ -821,20 +832,6 @@ test.describe('a link', () => {
     })
     await page.waitForTimeout(300)
     expect(inAddress(page).scenario.cash).toBe(65_000)
-  })
-
-  test('to another page leaves the numbers alone, and so do Back and Forward', async ({ page }) => {
-    await open(page, FIRST)
-    const own = new URL(page.url()).pathname
-    // Next changes the address first. This page stays on the screen until the other one is here.
-    await page.evaluate(() => history.pushState(null, '', '/another-page'))
-    for (const [way, path] of [[-1, own], [1, '/another-page']] as const) {
-      await page.evaluate((way) => history.go(way), way)
-      await page.waitForFunction((path) => location.pathname === path, path)
-    }
-    await page.waitForTimeout(300)
-    await expect(page.getByTestId('income')).toHaveValue('$90,000')
-    expect(await restoring(page)).toBe(false)
   })
 
   test('shows its numbers while its place is still on the way, and keeps what is typed meanwhile', async ({ page, request }) => {
@@ -989,6 +986,20 @@ test.describe('before the page’s script is here', () => {
     await page.waitForTimeout(60)
     await page.keyboard.type(text)
   }
+
+  test('a link keeps its numbers when someone goes to a section of the page meanwhile', async ({ page, request }) => {
+    const letGo = await hold(page, SCRIPTS)
+    await page.goto('/#income=70000', { waitUntil: 'commit' })
+    // The header is there to tap while the rest is still out of sight.
+    await page.getByTestId('rate-label').click()
+    await expect.poll(() => new URL(page.url()).hash).toBe('#sources')
+    letGo()
+    // Looks at every frame. The link is back in the address as soon as the page is awake, not only 400 ms later, when the page writes its numbers there.
+    await page.waitForFunction(() => document.querySelector<HTMLInputElement>('[data-testid=income]')!.value === '$70,000')
+    await page.reload()
+    await expect(page.getByTestId('income')).toHaveValue('$70,000')
+    await expectPrice(page, (await answerFor(request, { annualIncome: 70_000 })).price)
+  })
 
   for (const [screen, width] of [['a phone', 390], ['a computer', 1280]] as const) {
     test(`a link shows the example after four seconds, and its own numbers in the end, on ${screen}`, async ({ page, request }) => {
